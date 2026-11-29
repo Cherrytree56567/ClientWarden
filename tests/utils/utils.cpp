@@ -1,45 +1,150 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/generators/catch_generators_range.hpp>
-#include "VaultUtils/VaultUtils.h"
+#include "core/utils/utils.h"
+
+using namespace ::clientwarden;
+using namespace ::clientwarden::utils;
 
 TEST_CASE("Base 64 Encode Test") {
-    Botan::secure_vector<uint8_t> og = {
+    Botan::secure_vector<uint8_t> inp = {
         'C', 'l', '1', 'e', 'n', 't', 'W', '@', 'r', '\\', 'e', 'n'
     };
 
-    std::string result = ClientWarden::b64Encode(og);
+    Botan::secure_vector<uint8_t> out = {
+        'Q', '2', 'w', 'x', 'Z', 'W', '5', '0', 'V', '0', 'B', 'y', 'X', 'G', 'V', 'u'
+    };
 
-    REQUIRE(result == "Q2wxZW50V0ByXGVu");
+    Botan::secure_vector<uint8_t> result = b64Encode(inp);
+
+    REQUIRE(result == out);
 }
 
 TEST_CASE("Base 64 Decode Test") {
-    Botan::secure_vector<uint8_t> og = {
+    Botan::secure_vector<uint8_t> inp = {
+        'Q', '2', 'w', 'x', 'Z', 'W', '5', '0', 'V', '0', 'B', 'y', 'X', 'G', 'V', 'u'
+    };
+
+    Botan::secure_vector<uint8_t> out = {
         'C', 'l', '1', 'e', 'n', 't', 'W', '@', 'r', '\\', 'e', 'n'
     };
 
-    Botan::secure_vector<uint8_t> result = ClientWarden::b64Decode("Q2wxZW50V0ByXGVu");
+    Botan::secure_vector<uint8_t> result = b64Decode(inp);
 
-    REQUIRE(result == og);
+    REQUIRE(result == out);
 }
 
-TEST_CASE("getBitwardenTime/BitwardenTime Test") {
+TEST_CASE("Base 32 Encode Test") {
+    Botan::secure_vector<uint8_t> inp = {
+        'C', 'l', '1', 'e', 'n', 't', 'W', '@', 'r', '\\', 'e', 'n'
+    };
+
+    Botan::secure_vector<uint8_t> out = {
+        'I', 'N', 'W', 'D', 'C', 'Z', 'L', 'O', 'O', 'R', 'L', 'U', 'A', '4', 'S', 
+        '4', 'M', 'V', 'X', 'A', '=', '=', '=', '='
+    };
+
+    Botan::secure_vector<uint8_t> result = b32Encode(inp);
+
+    REQUIRE(result == out);
+}
+
+TEST_CASE("Base 32 Decode Test") {
+    Botan::secure_vector<uint8_t> inp = {
+        'I', 'N', 'W', 'D', 'C', 'Z', 'L', 'O', 'O', 'R', 'L', 'U', 'A', '4', 'S', 
+        '4', 'M', 'V', 'X', 'A', '=', '=', '=', '='
+    };
+
+    Botan::secure_vector<uint8_t> out = {
+        'C', 'l', '1', 'e', 'n', 't', 'W', '@', 'r', '\\', 'e', 'n'
+    };
+
+    Botan::secure_vector<uint8_t> result = b32Decode(inp);
+
+    REQUIRE(result == out);
+}
+
+TEST_CASE("s_getTime Test") {
+    Timestamp result = s_getTime("2026-08-22T06:53:51.78Z");
+
+    Timestamp out = clientwarden::Timestamp(
+        std::chrono::duration_cast<clientwarden::Timestamp::duration>(
+            std::chrono::seconds(1787381631) + std::chrono::milliseconds(780)));
+
+    REQUIRE(result == out);
+}
+
+TEST_CASE("getTime Test") {
+    Botan::secure_vector<uint8_t> inp = {
+        '2', '0', '2', '6', '-', '0', '8', '-', '2', '2', 'T', '0', '6', ':', '5', '3', 
+        ':', '5', '1', '.', '7', '8', 'Z'
+    }
+
+    Timestamp result = getTime(inp);
+
+    Timestamp out = clientwarden::Timestamp(
+        std::chrono::duration_cast<clientwarden::Timestamp::duration>(
+            std::chrono::seconds(1787381631) + std::chrono::milliseconds(780)));
+
+    REQUIRE(result == out);
+}
+
+TEST_CASE("s_getCurrentTime/s_getTime Test") {
     int i = GENERATE(range(0, 10));
     CAPTURE(i);
     
-    std::time_t t1 = std::time(nullptr);
+    Timestamp t_1 = Timestamp::clock::now();
 
-    std::string res = ClientWarden::getBitwardenTime();
-    std::time_t result = ClientWarden::BitwardenTime(res);
+    std::string res = s_getCurrentTime();
+    Timestamp result = s_getTime(res);
 
-    std::time_t t2 = std::time(nullptr);
+    Timestamp t_2 = Timestamp::clock::now();
 
-    REQUIRE(result >= t1);
-    REQUIRE(result <= t2);
+    CAPTURE(res);
+    REQUIRE(result >= t_1);
+    REQUIRE(result <= t_2);
 }
 
-TEST_CASE("BitwardenTime Test") {
-    std::time_t result = ClientWarden::BitwardenTime("2026-08-22T06:53:51.78Z");
+TEST_CASE("getCurrentTime/getTime Test") {
+    int i = GENERATE(range(0, 10));
+    CAPTURE(i);
+    
+    Timestamp t_1 = Timestamp::clock::now();
 
-    REQUIRE(result == 1787381631);
+    Botan::secure_vector<uint8_t> res = getCurrentTime();
+    Timestamp result = getTime(res);
+
+    Timestamp t_2 = Timestamp::clock::now();
+
+    CAPTURE(res);
+    REQUIRE(result >= t_1);
+    REQUIRE(result <= t_2);
+}
+
+TEST_CASE("getUniqueId Test") {
+    ItemId id = getUniqueId();
+
+    CAPTURE(id);
+
+    REQUIRE(id.size() == 36);
+
+    for (size_t i = 0; i < id.size(); i++) {
+        CAPTURE(i, id[i]);
+
+        if (i == 8 || i == 13 || i == 18 || i == 23) {
+            REQUIRE(id[i] == '-');
+        } else {
+            REQUIRE(std::isxdigit(static_cast<unsigned char>(id[i])));
+        }
+    }
+}
+
+TEST_CASE("getSecureVector(const char*) Test") {
+    Botan::secure_vector<uint8_t> out = {
+        'C', 'l', '1', 'e', 'n', 't', 'W', '@', 'r', '\\', 'e', 'n'
+    };
+
+    Botan::secure_vector<uint8_t> result = getSecureVector("Cl1entW@r\\en");
+    
+    REQUIRE(result == out);
 }

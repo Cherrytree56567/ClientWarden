@@ -42,7 +42,7 @@ namespace clientwarden::utils {
      */
     Timestamp getTime(Botan::secure_vector<uint8_t> time);
     /**
-     * @brief Converts the current time to std::string + additional time.
+     * @brief Converts the current time to Botan::secure_vector + additional time.
      */
     Botan::secure_vector<uint8_t> getCurrentTime(int additional_time = 0);
     /**
