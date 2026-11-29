@@ -1,8 +1,8 @@
 #include "httplib.h"
 
 namespace httplib {
-    std::shared_ptr<Error> Client::Post(std::string url, Params headers, std::string value, std::string type, std::function<void(uint64_t, uint64_t)> onProgress) {
-        std::shared_ptr<Error> err = std::make_shared<Error>();
+    Result Client::Post(std::string url, Params headers, std::string value, std::string type, std::function<void(uint64_t, uint64_t)> onProgress) {
+        Result err{};
 
         if (url.ends_with("/attachment/v2")) {
             err->body = "{\"cipherResponse\": {\"attachments\": []}, \"attachmentId\": \"att\"}";
@@ -16,8 +16,8 @@ namespace httplib {
         return err;
     }
 
-    std::shared_ptr<Error> Client::Post(std::string url, Headers headers, std::string value, std::string type, std::function<void(uint64_t, uint64_t)> onProgress) {
-        std::shared_ptr<Error> err = std::make_shared<Error>();
+    Result Client::Post(std::string url, Headers headers, std::string value, std::string type, std::function<void(uint64_t, uint64_t)> onProgress) {
+        Result err{};
 
         if (url.ends_with("/attachment/v2")) {
             err->body = "{\"cipherResponse\": {\"attachments\": []}, \"attachmentId\": \"att\"}";
@@ -31,8 +31,8 @@ namespace httplib {
         return err;
     }
 
-    std::shared_ptr<Error> Client::Post(std::string url, Headers headers, UploadFormDataItems items, std::function<void(uint64_t, uint64_t)> onProgress) {
-        std::shared_ptr<Error> err = std::make_shared<Error>();
+    Result Client::Post(std::string url, Headers headers, UploadFormDataItems items, std::function<void(uint64_t, uint64_t)> onProgress) {
+        Result err{};
 
         if (url.ends_with("/attachment/v2")) {
             err->body = "{\"cipherResponse\": {\"attachments\": []}, \"attachmentId\": \"att\"}";
@@ -45,8 +45,8 @@ namespace httplib {
         return err;
     }
 
-    std::shared_ptr<Error> Client::Put(std::string url, Headers headers, std::string value, std::string type) {
-        std::shared_ptr<Error> err = std::make_shared<Error>();
+    Result Client::Put(std::string url, Headers headers, std::string value, std::string type) {
+        Result err{};
 
         g_h_data.url = url;
         g_h_data.headers = headers;
@@ -56,8 +56,8 @@ namespace httplib {
         return err;
     }
 
-    std::shared_ptr<Error> Client::Delete(std::string url, Headers headers) {
-        std::shared_ptr<Error> err = std::make_shared<Error>();
+    Result Client::Delete(std::string url, Headers headers) {
+        Result err{};
 
         g_h_data.url = url;
         g_h_data.headers = headers;
@@ -65,8 +65,8 @@ namespace httplib {
         return err;
     }
 
-    std::shared_ptr<Error> Client::Get(std::string url, Headers headers, std::function<void(uint64_t, uint64_t)> onProgress) {
-        std::shared_ptr<Error> err = std::make_shared<Error>();
+    Result Client::Get(std::string url, Headers headers, DownloadProgress progress) {
+        Result err{};
 
         std::regex pattern(R"(^/api/ciphers/[^/]+/attachment/[^/]+$)");
         if (std::regex_match(url, pattern)) {
@@ -85,6 +85,11 @@ namespace httplib {
         g_h_data.headers = headers;
 
         return err;
+    }
+
+    Result Client::Get(std::string url, Headers headers, 
+        ResponseHandler rh, ContentReceiver cr, DownloadProgress progress) {
+        return Get(url, headers);
     }
 
     void Client::set_read_timeout(int timeout) {

@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.16)
 
 project(ClientWarden.Tests LANGUAGES CXX VERSION 0.0.1)
 
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 Include(FetchContent)
 include(../cmake/wordlist.cmake)
 
@@ -46,7 +49,7 @@ add_executable(tests test.cpp crypto/crypto.cpp ${FILES})
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain OpenSSL::Crypto OpenSSL::SSL spdlog::spdlog Boost::boost Boost::url nlohmann_json::nlohmann_json botan::botan msgpack-cxx keychain semver::semver date::date)
 
 target_sources(tests PRIVATE 
-    "${CMAKE_CURRENT_SOURCE_DIR}/../src/nouiexec/storage/storage.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/../src/nouiexec/storage/storage.cpp"  "${CMAKE_CURRENT_SOURCE_DIR}/httplib/httplib.cpp")
 
 generate_wordlist(
     ${CMAKE_CURRENT_SOURCE_DIR}/../assets/wordlist.txt
@@ -74,7 +77,7 @@ target_include_directories(tests PUBLIC
     .
 )
 
-target_compile_definitions(tests PRIVATE MSGPACK_DISABLE_LEGACY_NIL APP_ID="com.ct5.clientwarden" APP_TYPE="test")
+target_compile_definitions(tests PRIVATE MSGPACK_DISABLE_LEGACY_NIL APP_ID="com.ct5.clientwarden" APP_TYPE="test" BW_VERSION="2026.3.0" BW_CLIENT=ClientType::Desktop BW_DEVICE_TYPE=DeviceType::MacOsDesktop BW_DEVICE_NAME="desktop")
 
 if (APPLE)
     add_custom_command(TARGET tests POST_BUILD

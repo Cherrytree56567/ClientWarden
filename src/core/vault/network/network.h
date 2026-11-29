@@ -6,6 +6,7 @@
 #include <expected>
 #include <functional>
 #include <httplib.h>
+#include <algorithm>
 #include <botan/secmem.h>
 #include <nlohmann/json.hpp>
 #include "../settings/settings.h"
