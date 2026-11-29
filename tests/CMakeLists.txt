@@ -74,7 +74,7 @@ target_include_directories(tests PUBLIC
     .
 )
 
-target_compile_definitions(tests PRIVATE MSGPACK_DISABLE_LEGACY_NIL)
+target_compile_definitions(tests PRIVATE MSGPACK_DISABLE_LEGACY_NIL APP_ID="com.ct5.clientwarden" APP_TYPE="test")
 
 if (APPLE)
     add_custom_command(TARGET tests POST_BUILD
