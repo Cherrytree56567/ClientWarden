@@ -70,6 +70,10 @@ namespace clientwarden::utils {
      */
     int getInteger(const Botan::secure_vector<uint8_t>& value, int fallback = 0);
     /**
+     * @brief Safely converts the string to an int.
+     */
+    int getInt(const std::string& value, int fallback = 0);
+    /**
      * @brief Converts a Botan Secure Vector String to a String.
      */
     std::string getString(const Botan::secure_vector<uint8_t>& value);
@@ -77,10 +81,6 @@ namespace clientwarden::utils {
      * @brief Converts the given time to Botan::secure_vector
      */
     std::string getString(Timestamp time);
-    /**
-     * @brief Safely converts the string to an int.
-     */
-    int getInt(const std::string& value, int fallback = 0);
     /**
      * @brief Empty Buffer
      */

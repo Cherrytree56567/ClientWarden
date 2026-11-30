@@ -148,3 +148,41 @@ TEST_CASE("getSecureVector(const char*) Test") {
     
     REQUIRE(result == out);
 }
+
+TEST_CASE("getSecureVector(std::string) Test") {
+    std::string inp = "Cl1entW@r\\en";
+
+    Botan::secure_vector<uint8_t> out = {
+        'C', 'l', '1', 'e', 'n', 't', 'W', '@', 'r', '\\', 'e', 'n'
+    };
+
+    Botan::secure_vector<uint8_t> result = getSecureVector(inp);
+    
+    REQUIRE(result == out);
+}
+
+TEST_CASE("getSecureVector(int) Test") {
+    int inp = 0346297;
+
+    Botan::secure_vector<uint8_t> out = {
+        '0', '3', '4', '6', '2', '9', '7'
+    };
+
+    Botan::secure_vector<uint8_t> result = getSecureVector(inp);
+    
+    REQUIRE(result == out);
+}
+
+TEST_CASE("getSecureVector(Timestamp) Test") {
+    Timestamp inp = Timestamp(
+        std::chrono::duration_cast<clientwarden::Timestamp::duration>(
+            std::chrono::seconds(1787381631) + std::chrono::milliseconds(780)));
+
+    Botan::secure_vector<uint8_t> out = {
+        '2', '0', '2', '6', '-', '0', '8', '-', '2', '2', 'T', '0', '6', ':', '5', '3', ':', '5', '1', '.', '7', '8', 'Z'
+    };
+
+    Botan::secure_vector<uint8_t> result = getSecureVector(inp);
+    
+    REQUIRE(result == out);
+}

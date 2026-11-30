@@ -619,7 +619,7 @@ namespace clientwarden::vendor::bitwarden::vault {
                 attachment_json["fileSize"] = file_contents.size();
                 attachment_json["id"] = utils::getUniqueId();
                 attachment_json["key"] = utils::getString(str_attachment_key);
-                attachment_json["url"] = "attachments/" + attachment_json["id"];
+                attachment_json["url"] = "attachments/" + attachment_json["id"].get<std::string>();
                 attachment_json["revisionDate"] = utils::s_getCurrentTime();
                 attachment_json["createdOffline"] = true;
 
@@ -648,8 +648,8 @@ namespace clientwarden::vendor::bitwarden::vault {
                     return std::unexpected(OrchestratorError::RuntimeError);
                 }
 
-                if (m_storage->write("attachments/" + attachment_json["id"], file_contents) 
-                    != StorageError::Success) {
+                if (m_storage->write("attachments/" + attachment_json["id"].get<std::string>(), 
+                    file_contents) != StorageError::Success) {
                     Botan::secure_scrub_memory(file_contents.data(), file_contents.size());
                     return std::unexpected(OrchestratorError::StorageFailure);
                 }
