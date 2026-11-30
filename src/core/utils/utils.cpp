@@ -51,7 +51,7 @@ namespace clientwarden::utils {
         std::istringstream s_time{ time };
         date::sys_time<std::chrono::nanoseconds> sys_time;
 
-        s_time >> date::parse("%FT%TZ", sys_time);
+        date::from_stream(s_time, "%FT%TZ", sys_time);
 
         if (s_time.fail()) {
             return Timestamp{ };
@@ -83,7 +83,7 @@ namespace clientwarden::utils {
         std::istringstream s_time{ std::string(time.begin(), time.end()) };
         date::sys_time<std::chrono::nanoseconds> sys_time;
 
-        s_time >> date::parse("%FT%TZ", sys_time);
+        date::from_stream(s_time, "%FT%TZ", sys_time);
 
         if (s_time.fail()) {
             return Timestamp{ };
