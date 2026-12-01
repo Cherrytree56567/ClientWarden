@@ -123,7 +123,7 @@ TEST_CASE("DecryptRaw Test") {
     
     REQUIRE(res_1.has_value());
 
-    REQUIRE(res_1.value() == clientwarden::utils::getSecureVector("clientwarden"));
+    REQUIRE(res_1.value() == clientwarden::utils::getSecureVector("ClientWarden"));
 }
 
 TEST_CASE("Make Key (600 000) (PBKDF)") {
