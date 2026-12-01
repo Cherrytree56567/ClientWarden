@@ -186,3 +186,71 @@ TEST_CASE("getSecureVector(Timestamp) Test") {
     
     REQUIRE(result == out);
 }
+
+TEST_CASE("getInteger() Test") {
+    Botan::secure_vector<uint8_t> inp = {
+        '0', '3', '4', '6', '2', '9', '7'
+    };
+
+    int out = 0346297;
+
+    int result = getInteger(inp, 4923262);
+    
+    REQUIRE(result == out);
+}
+
+TEST_CASE("getInteger(fallback) Test") {
+    Botan::secure_vector<uint8_t> inp = {
+        '0', 'p', '4', '6', '2', '9', 'b'
+    };
+
+    int out = 4923262;
+
+    int result = getInteger(inp, 4923262);
+    
+    REQUIRE(result == out);
+}
+
+TEST_CASE("getInt() Test") {
+    std::string inp = "0346297";
+
+    int out = 0346297;
+
+    int result = getInteger(inp, 4923262);
+    
+    REQUIRE(result == out);
+}
+
+TEST_CASE("getInt(fallback) Test") {
+    std::string inp = "0346297";
+
+    int out = 4923262;
+
+    int result = getInteger(inp, 4923262);
+    
+    REQUIRE(result == out);
+}
+
+TEST_CASE("getString(Botan::secure_vector<uint8_t>) Test") {
+    Botan::secure_vector<uint8_t> inp = {
+        'C', 'l', '1', 'e', 'n', 't', 'W', '@', 'r', '\\', 'e', 'n'
+    };
+
+    std::string out = "Cl1entW@r\\en";
+
+    std::string result = getString(inp);
+    
+    REQUIRE(result == out);
+}
+
+TEST_CASE("getString(Botan::secure_vector<uint8_t>) Test") {
+    Timestamp inp = Timestamp(
+        std::chrono::duration_cast<clientwarden::Timestamp::duration>(
+            std::chrono::seconds(1787381631) + std::chrono::milliseconds(780)));
+
+    std::string out = "2026-08-22T06:53:51.78Z";
+
+    std::string result = getString(inp);
+    
+    REQUIRE(result == out);
+}
