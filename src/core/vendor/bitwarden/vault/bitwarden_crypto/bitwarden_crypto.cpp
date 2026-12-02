@@ -650,8 +650,12 @@ namespace clientwarden::vendor::bitwarden::vault {
         try {
             cipher->start(value.data() + 1, init_vector_size);
             cipher->finish(value, header_size);
-        } catch (...) {
+        } catch (const std::exception& e) {
             std::fprintf(stderr, "encrypt failed: %s\n", e.what());
+            Botan::secure_scrub_memory(value.data(), value.size());
+            return std::unexpected(CryptoErrors::EncryptionError);
+        } catch (...) {
+            std::fprintf(stderr, "encrypt failed: unknown exception\n");
             Botan::secure_scrub_memory(value.data(), value.size());
             return std::unexpected(CryptoErrors::EncryptionError);
         }
