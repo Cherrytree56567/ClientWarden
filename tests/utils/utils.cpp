@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/generators/catch_generators_range.hpp>
-#include "core/utils/utils.h"
+#include "utils/utils.h"
 
 using namespace ::clientwarden;
 using namespace ::clientwarden::utils;
@@ -78,7 +78,7 @@ TEST_CASE("getTime Test") {
     Botan::secure_vector<uint8_t> inp = {
         '2', '0', '2', '6', '-', '0', '8', '-', '2', '2', 'T', '0', '6', ':', '5', '3', 
         ':', '5', '1', '.', '7', '8', 'Z'
-    }
+    };
 
     Timestamp result = getTime(inp);
 
@@ -101,7 +101,7 @@ TEST_CASE("s_getCurrentTime/s_getTime Test") {
     Timestamp t_2 = Timestamp::clock::now();
 
     CAPTURE(res);
-    REQUIRE(result >= t_1);
+    REQUIRE(result >= std::chrono::floor<std::chrono::duration<int64_t, std::centi>>(t_1));
     REQUIRE(result <= t_2);
 }
 
@@ -117,7 +117,7 @@ TEST_CASE("getCurrentTime/getTime Test") {
     Timestamp t_2 = Timestamp::clock::now();
 
     CAPTURE(res);
-    REQUIRE(result >= t_1);
+    REQUIRE(result >= std::chrono::floor<std::chrono::duration<int64_t, std::centi>>(t_1));
     REQUIRE(result <= t_2);
 }
 
@@ -162,10 +162,10 @@ TEST_CASE("getSecureVector(std::string) Test") {
 }
 
 TEST_CASE("getSecureVector(int) Test") {
-    int inp = 0346297;
+    int inp = 3462970;
 
     Botan::secure_vector<uint8_t> out = {
-        '0', '3', '4', '6', '2', '9', '7'
+        '3', '4', '6', '2', '9', '7', '0'
     };
 
     Botan::secure_vector<uint8_t> result = getSecureVector(inp);
@@ -179,7 +179,8 @@ TEST_CASE("getSecureVector(Timestamp) Test") {
             std::chrono::seconds(1787381631) + std::chrono::milliseconds(780)));
 
     Botan::secure_vector<uint8_t> out = {
-        '2', '0', '2', '6', '-', '0', '8', '-', '2', '2', 'T', '0', '6', ':', '5', '3', ':', '5', '1', '.', '7', '8', 'Z'
+        '2', '0', '2', '6', '-', '0', '8', '-', '2', '2', 'T', '0', '6', ':', '5', '3', 
+        ':', '5', '1', '.', '7', '8', '0', 'Z'
     };
 
     Botan::secure_vector<uint8_t> result = getSecureVector(inp);
@@ -189,10 +190,10 @@ TEST_CASE("getSecureVector(Timestamp) Test") {
 
 TEST_CASE("getInteger() Test") {
     Botan::secure_vector<uint8_t> inp = {
-        '0', '3', '4', '6', '2', '9', '7'
+        '3', '4', '6', '2', '9', '7', '0'
     };
 
-    int out = 0346297;
+    int out = 3462970;
 
     int result = getInteger(inp, 4923262);
     
@@ -212,21 +213,21 @@ TEST_CASE("getInteger(fallback) Test") {
 }
 
 TEST_CASE("getInt() Test") {
-    std::string inp = "0346297";
+    std::string inp = "3462970";
 
-    int out = 0346297;
+    int out = 3462970;
 
-    int result = getInteger(inp, 4923262);
+    int result = getInt(inp, 4923262);
     
     REQUIRE(result == out);
 }
 
 TEST_CASE("getInt(fallback) Test") {
-    std::string inp = "0346297";
+    std::string inp = "ds0346@97";
 
     int out = 4923262;
 
-    int result = getInteger(inp, 4923262);
+    int result = getInt(inp, 4923262);
     
     REQUIRE(result == out);
 }
@@ -243,12 +244,12 @@ TEST_CASE("getString(Botan::secure_vector<uint8_t>) Test") {
     REQUIRE(result == out);
 }
 
-TEST_CASE("getString(Botan::secure_vector<uint8_t>) Test") {
+TEST_CASE("getString(Timestamp) Test") {
     Timestamp inp = Timestamp(
         std::chrono::duration_cast<clientwarden::Timestamp::duration>(
             std::chrono::seconds(1787381631) + std::chrono::milliseconds(780)));
 
-    std::string out = "2026-08-22T06:53:51.78Z";
+    std::string out = "2026-08-22T06:53:51.780Z";
 
     std::string result = getString(inp);
     
