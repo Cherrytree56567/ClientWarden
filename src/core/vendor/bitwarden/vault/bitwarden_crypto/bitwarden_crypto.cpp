@@ -630,26 +630,20 @@ namespace clientwarden::vendor::bitwarden::vault {
         cipher->set_key(key.enc_key.data(), key.enc_key.size());
         hmac->set_key(key.mac_key.data(), key.mac_key.size());
 
+        Botan::secure_vector<uint8_t> iv = rng.random_vec(init_vector_size);
+
         /**
          * @brief Make space for the final encrypted binary value and shift the decrypted value by
          *  1 so that we can prepend the enc type.
          */
-        value.reserve(header_size + value.size() + 16);
-        value.insert(value.begin(), header_size, 0);
-
-        value[0] = std::to_underlying(EncryptionType::AesCbc256_HmacSha256_B64);
-
-        /**
-         * @brief Add the Init Vector.
-         */
-        rng.randomize(value.data() + 1, init_vector_size);
+        value.reserve(value.size() + 16 + header_size);
 
         /**
          * @brief Encrypt in place.
          */
         try {
-            cipher->start(value.data() + 1, init_vector_size);
-            cipher->finish(value, header_size);
+            cipher->start(iv.data(), iv.size());
+            cipher->finish(value);
         } catch (const std::exception& e) {
             std::fprintf(stderr, "encrypt failed: %s\n", e.what());
             Botan::secure_scrub_memory(value.data(), value.size());
@@ -663,9 +657,17 @@ namespace clientwarden::vendor::bitwarden::vault {
         /**
          * @brief Add the Mac.
          */
-        hmac->update(value.data() + 1, init_vector_size);
-        hmac->update(value.data() + header_size, value.size() - header_size);
-        hmac->final(value.data() + 1 + init_vector_size);
+        hmac->update(iv.data(), iv.size());
+        hmac->update(value.data(), value.size());
+        Botan::secure_vector<uint8_t> mac = hmac->final();
+
+        value.insert(value.begin(), header_size, 0);
+        value[0] = std::to_underlying(EncryptionType::AesCbc256_HmacSha256_B64);
+        std::copy(iv.begin(), iv.end(), value.begin() + 1);
+        std::copy(mac.begin(), mac.end(), value.begin() + 1 + init_vector_size);
+
+        Botan::secure_scrub_memory(iv.data(), iv.size());
+        Botan::secure_scrub_memory(mac.data(), mac.size());
 
         return {};
     }
@@ -723,16 +725,19 @@ namespace clientwarden::vendor::bitwarden::vault {
             return std::unexpected(CryptoErrors::DecryptionError);
         }
 
+        Botan::secure_vector<uint8_t> iv(
+            value.begin() + 1, value.begin() + 1 + init_vector_size);
+
+        value.erase(value.begin(), value.begin() + header_size);
+
         try {
             cipher_mode->set_key(key.enc_key);
-            cipher_mode->start(value.data() + 1, init_vector_size);
-            cipher_mode->finish(value, header_size);
+            cipher_mode->start(iv.data(), iv.size());
+            cipher_mode->finish(value);
         } catch (...) {
             Botan::secure_scrub_memory(value.data(), value.size());
             return std::unexpected(CryptoErrors::DecryptionError);
         }
-
-        value.erase(value.begin(), value.begin() + header_size);
 
         return {};
     }
