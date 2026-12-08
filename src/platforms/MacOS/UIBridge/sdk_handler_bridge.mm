@@ -1,12 +1,12 @@
-#import "SDKHandlerBridge.h"
+#import "sdk_handler_bridge.h"
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
 #include <boost/algorithm/string/join.hpp>
 #include <boost/url.hpp>
 #include <vector>
 #include <string>
-#include "Vault.h"
-#include "LoginItem/LoginItem.h"
+#include "vault/vault.h"
+#include "vendor/bitwarden/bitwarden_items/bitwarden_login_item/bitwarden_login_item.h"
 
 @implementation SDKHandlerBridge
 

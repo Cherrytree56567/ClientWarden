@@ -2,16 +2,16 @@
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
 #include "vault/vault.h"
+#include "vendor/bitwarden/bitwarden_items/bitwarden_login_item/bitwarden_login_item.h"
 
 #include <chrono>
 
 @implementation NavPanelBridge
 
-/*
- * Setup Callbacks will be called inside of the swift class
- * onAppear. Setup Callbacks will setup all the necessary
- * callbacks for that class.
- */
+/**
+ * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
+ *  callback.
+*/
 + (void)setupCallbacks {
     [self cb_AllItems];
     [self cb_Favorites];
@@ -189,10 +189,11 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .GetCiphers();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -240,11 +241,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .filterByFavorites()
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .filterByFavorites()
+                     .GetCiphers();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -292,9 +294,10 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByBinned()
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByBinned()
+                     .GetCiphers();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -342,10 +345,11 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByArchived()
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByArchived()
+                     .GetCiphers();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -393,11 +397,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .FilterByType(clientwarden::ItemType::Login)
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .FilterByType(clientwarden::ItemType::Login)
+                     .GetCiphers();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -445,11 +450,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .FilterByType(clientwarden::ItemType::Card)
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .FilterByType(clientwarden::ItemType::Card)
+                     .GetCiphers();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -497,11 +503,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .FilterByType(clientwarden::ItemType::Identity)
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .filterByType(clientwarden::ItemType::Identity)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -549,11 +556,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .FilterByType(clientwarden::ItemType::Note)
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .FilterByType(clientwarden::ItemType::Note)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -601,11 +609,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .FilterByType(clientwarden::ItemType::SSHKey)
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .filterByType(clientwarden::ItemType::SSHKey)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -653,11 +662,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .FilterByType(clientwarden::ItemType::BankAccount)
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .filterByType(clientwarden::ItemType::BankAccount)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -705,11 +715,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .FilterByType(clientwarden::ItemType::DriversLicense)
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .filterByType(clientwarden::ItemType::DriversLicense)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -757,11 +768,12 @@
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     clientwarden::ItemId>>, QueryError> ciphers;
 
-                ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .FilterByType(clientwarden::ItemType::Passport)
-                                .GetCiphers();
+                ciphers = main_vault.value()
+                    ->getQuery()
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .filterByType(clientwarden::ItemType::Passport)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -823,10 +835,10 @@
                 }
 
                 ciphers = v_inst.getQuery()
-                               ->filterByUnbinned()
-                                .filterByUnarchived()
-                                .filterByFolder(c_uuid)
-                                .GetCiphers();
+                    ->filterByUnbinned()
+                     .filterByUnarchived()
+                     .filterByFolder(c_uuid)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -921,8 +933,8 @@
     };
 }
 
-/*
- * CreateFolder uses a name and creates a folder and passes back a UUID
+/**
+ * @brief Creates a folder using the given name
  */
 + (void)cb_CreateFolder {
     NavigationPanel.instance.cb_createFolder = ^NSUUID* _Nullable(NSString* name) {
@@ -969,8 +981,8 @@
     };
 }
 
-/*
- * DeleteFolder uses a UUID and passes back a result bool
+/**
+ * @brief Removes the folder with the provided uuid
  */
 + (void)cb_DeleteFolder {
     NavigationPanel.instance.cb_deleteFolder = ^BOOL(NSUUID* uuid) {
@@ -1019,32 +1031,49 @@
     };
 }
 
-/*
- * RenameFolder uses a UUID and name and passes back a result bool
+/**
+ * @brief Renames the folder with the given uuid to the given name.
  */
 + (void)cb_RenameFolder {
     NavigationPanel.instance.cb_renameFolder = ^BOOL(NSUUID* uuid, NSString* name) {
         try {
-            ClientWarden::Vault& v_inst = ClientWarden::Vault::Instance();
+            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
 
-            std::string c_uuid = uuid.UUIDString.UTF8String;
-            std::transform(c_uuid.begin(), c_uuid.end(), c_uuid.begin(), ::tolower);
+            size_t vault_count = v_inst.getVaultCount();
 
-            if (c_uuid.empty()) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    Toast* toast = [[Toast alloc] initWithMessage:@"Empty UUID"];
-                    [[ToastStore instance] addToast:toast];
-                });
+            if (vault_count < 1) {
                 return NO;
+            } else {
+                std::expected<std::shared_ptr<Vault>, VaultManagerError> main_vault = 
+                    v_inst.getVault(v_inst.getMainVault());
+                    
+                if (!main_vault.has_value()) {
+                    return NO;
+                }
+
+                std::string c_uuid = uuid.UUIDString.UTF8String;
+                std::transform(c_uuid.begin(), c_uuid.end(), c_uuid.begin(), ::tolower);
+
+                Botan::secure_vector<uint8_t> b_name = 
+                    clientwarden::utils::getSecureVector(name.UTF8String);
+
+                std::expected<void, FolderError> folder_res = main_vault.value()
+                    ->getFolder(c_uuid)
+                    ->setName(b_name)
+                     .commitItem();
+                
+                if (!folder_res.has_value()) {
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        Toast* toast = [[Toast alloc] initWithMessage:@"Unable to rename folder"];
+                        [[ToastStore instance] addToast:toast];
+                    });
+                    return NO;
+                }
+
+                return YES;
             }
 
-            std::string c_name = name.UTF8String;
-
-            v_inst.GetFolder(c_uuid)
-                 ->SetName(c_name)
-                  .Commit();
-
-            return YES;
+            return NO;
         } catch (...) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 Toast* toast = [[Toast alloc] initWithMessage:@"Failed to Rename Folder"];
