@@ -23,8 +23,7 @@ namespace clientwarden {
 
     /**
      * @brief AuthResult is used to pass the auth status to the caller
-     *
-     * Note: Will return `Success` if the Vault is already authenticated.
+     * @note Will return `Success` if the Vault is already authenticated.
     */
     enum class AuthResult {
         Failed,
@@ -76,7 +75,7 @@ namespace clientwarden {
     /**
      * @brief Reperesents cred types that are accepted by login()
      */
-    using Credential = std::variant<PasswordCredential, vault::MultiFactorProof>;
+    using Credential = std::variant<PasswordCredential, MultiFactorProof>;
 
     /**
      * @brief Reperesents cred types that are accepted by signup()
@@ -215,14 +214,14 @@ namespace clientwarden {
         std::shared_ptr<Storage> getStorage();
 
         AuthState m_state;
-        std::shared_ptr<vault::Crypto> m_crypto;
-        std::shared_ptr<vault::Network> m_network;
-        std::shared_ptr<vault::Settings> m_settings;
-        std::shared_ptr<vault::Versioning> m_versioning;
-        std::shared_ptr<vault::Runtime> m_runtime;
-        std::shared_ptr<vault::Orchestrator> m_orchestrator;
-        std::shared_ptr<vault::Sync> m_sync;
-        std::shared_ptr<vault::AutoFill> m_autofill;
+        std::shared_ptr<Crypto> m_crypto;
+        std::shared_ptr<Network> m_network;
+        std::shared_ptr<Settings> m_settings;
+        std::shared_ptr<Versioning> m_versioning;
+        std::shared_ptr<Runtime> m_runtime;
+        std::shared_ptr<Orchestrator> m_orchestrator;
+        std::shared_ptr<Sync> m_sync;
+        std::shared_ptr<AutoFill> m_autofill;
 
     private:
         /**

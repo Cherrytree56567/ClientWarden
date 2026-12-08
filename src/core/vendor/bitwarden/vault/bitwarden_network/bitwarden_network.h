@@ -66,8 +66,8 @@ namespace clientwarden::vendor::bitwarden::vault {
         NetworkError checkAccessTokenValidity() override;
         std::expected<nlohmann::json, NetworkError> refreshToken() override;
 
-        void setSession(const AuthSession& session);
-        void eraseSession();
+        void setSession(const AuthSession& session) override;
+        void eraseSession() override;
 
         NetworkError listen() override;
         bool stopListening() override;

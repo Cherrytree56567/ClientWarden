@@ -1,5 +1,13 @@
 import AppKit
 
+@objc
+enum ActivityMonitorType: Int {
+    case timer
+    case app_backgrounded
+    case sleep
+    case none
+}
+
 @objcMembers
 @Observable
 final class ActivityMonitor: NSObject {
@@ -7,16 +15,15 @@ final class ActivityMonitor: NSObject {
     private var lastActivityDate = Date()
     private var localMonitor: Any?
 
-    @objc public var cb_setLastInactivity: ((Date) -> Bool)?
+    @objc public var cb_getAutoLockDelay: (() -> Int)?
+    @objc public var cb_getAutoLockType: (() -> ActivityMonitorType)?
+    @objc public var cb_setAutoLock: ((Int, ActivityMonitorType) -> Bool)?
     
     func start() {
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDown, .rightMouseDown, 
             .keyDown, .scrollWheel]) { [weak self] event in
             self?.lastActivityDate = Date()
-
-            if let self, let res = self.cb_setLastInactivity?(self.lastActivityDate) {
-
-            }
+            // TODO
 
             return event
         }

@@ -18,7 +18,9 @@ namespace clientwarden {
      */
     enum class VaultManagerError {
         NotFound, 
-        Unknown
+        InvalidURLs,
+        Unknown,
+        Success
     };
     
     /*
@@ -34,6 +36,12 @@ namespace clientwarden {
          */
         VaultManager& instance();
 
+        /**
+         * @brief Sets main Vault using the id provided.
+         * @note A vault cannot be removed from main, because another one *must* take its place, so
+         *  setMainVault must be called for another vault to replace the current one.
+         */
+        VaultManagerError setMainVault(const ItemId& id);
         /**
          * @brief Returns an ID of the main Vault
          */
@@ -60,12 +68,13 @@ namespace clientwarden {
          * @brief Creates a Vault for the provided Vendor and runs login() on the generated Vault
          *  and if successful returns the LoginResult and sets the ItemId
          */
-        std::expected<LoginResult, VaultManagerError> login(Credential cred, Vendor vendor, ItemId& o_id);
+        std::expected<LoginResult, VaultManagerError> login(Credential cred, Vendor vendor, 
+            ItemId& o_id, const std::vector<Botan::secure_vector<uint8_t>>& urls);
         /**
          * @brief Searches for an existing Vault with the provided ItemId and runs login() with the 
          *  provided creds, and if successful, moves the vault to m_vaults_ and returns the LoginResult.
          */
-        std::expected<LoginResult, VaultManagerError> continueLogin(Credential cred, ItemId id);
+        std::expected<LoginResult, VaultManagerError> continueLogin(Credential cred, const ItemId& id);
         /**
          * @brief Creates a Vault for the provided Vendor and runs signup() on the generated Vault
          *  and if successful returns the AuthResult and sets the ItemId.
@@ -129,6 +138,7 @@ namespace clientwarden {
         std::map<ItemId, std::shared_ptr<Vault>> m_pending_vaults_;
         std::map<ItemId, std::shared_ptr<Vault>> m_vaults_;
         ItemId m_main_vault_;
+        bool m_main_vault_set_ = false;
         Storage m_storage_;
         nlohmann::json m_data_;
     };

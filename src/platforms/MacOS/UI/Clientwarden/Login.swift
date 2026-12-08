@@ -4,6 +4,7 @@ import SwiftUI
 enum LoginViewType: Int {
     case Login
     case TOTP
+    case Email
     case Passkey
 }
 
@@ -88,7 +89,7 @@ final class Login: NSObject {
     }
     
     @objc public var cb_login: ((String, String, String, String, String, String, String) -> Bool)?
-    @objc public var cb_submitCode: ((String) -> Bool)?
+    @objc public var cb_submitCode: ((String, Bool) -> Bool)?
     @objc public var cb_usePasskey: (() -> Bool)?
     
     /*

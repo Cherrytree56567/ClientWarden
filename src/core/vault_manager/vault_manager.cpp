@@ -30,6 +30,12 @@ namespace clientwarden {
         return inst;
     }
 
+    VaultManagerError VaultManager::setMainVault(const ItemId& id) {
+        m_main_vault_ = id;
+
+        return VaultManagerError::Success;
+    }
+
     ItemId VaultManager::getMainVault() {
         return m_main_vault_;
     }
@@ -61,12 +67,23 @@ namespace clientwarden {
         return m_vaults_.contains(uuid);
     }
     
-    std::expected<LoginResult, VaultManagerError> VaultManager::login(Credential cred, Vendor vendor, ItemId& o_id) {
+    std::expected<LoginResult, VaultManagerError> VaultManager::login(Credential cred, 
+        Vendor vendor, ItemId& o_id, const std::vector<Botan::secure_vector<uint8_t>>& urls) {
         o_id = utils::getUniqueId();
 
         std::shared_ptr<Vault> vault = createVault(vendor, o_id);
 
+        std::expected<void, NetworkError> url_res = vault->getNetwork()->setURLs(urls);
+
+        if (!url_res.has_value()) {
+            return std::unexpected(VaultManagerError::InvalidURLs);
+        }
+
         LoginResult result = vault->login(cred);
+
+        if (!m_main_vault_set_) {
+            m_main_vault_ = o_id;
+        }
 
         if (std::holds_alternative<AuthResult>(result)) {
             if (std::get<AuthResult>(result) == AuthResult::Success) {
@@ -192,12 +209,15 @@ namespace clientwarden {
 
         m_data_ = nlohmann::json::parse(vault_mgr_string.value());
 
-        if (!m_data_.contains("main_vault") || !m_data_.contains("vaults") || 
-            !m_data_["vaults"].is_array()) {
-            return false;
+        if (m_data_.contains("main_vault") && !m_data_["main_vault"].is_string()) {
+            m_main_vault_ = m_data_["main_vault"];
+            m_main_vault_set_ = true;
         }
 
-        m_main_vault_ = m_data_["main_vault"];
+        if (!m_data_.contains("vaults") || 
+            !m_data_["vaults"].is_array()) {
+            m_data_["vaults"] = nlohmann::json::array();
+        }
 
         for (nlohmann::json vault : m_data_["vaults"]) {
             if (!vault.contains("id") || !vault.contains("vendor") ||
@@ -241,13 +261,17 @@ namespace clientwarden {
 
         m_data_["vaults"].push_back(vault_data);
 
+        if (m_main_vault_set_) {
+            m_data_["main_vault"]
+        }
+
         m_storage_.write("clientwarden.json", m_data_.dump(4));
 
         return true;
     }
 
     bool VaultManager::removeVault(ItemId id) {
-        if (!m_data_.contains("main_vault") || !m_data_.contains("vaults") || 
+        if (!m_data_.contains("vaults") || 
             !m_data_["vaults"].is_array()) {
             return false;
         }
@@ -264,7 +288,8 @@ namespace clientwarden {
 
         vaults.erase(iterator);
 
-        if (m_data_["main_vault"].is_string() && m_data_["main_vault"] == id) {
+        if (m_data_.contains("main_vault") &&
+            m_data_["main_vault"].is_string() && m_data_["main_vault"] == id) {
             m_data_["main_vault"] = nullptr;
         }
 

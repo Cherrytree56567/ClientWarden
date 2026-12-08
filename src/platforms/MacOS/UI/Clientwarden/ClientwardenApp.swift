@@ -109,6 +109,7 @@ enum WindowState: Int {
     case Unlock
     case Vault
     case Empty
+    case BSOD
 }
 
 @objcMembers
@@ -230,6 +231,15 @@ struct ClientwardenApp: App {
                             )
                         )
                     case .Empty:
+                        VStack {
+                            ProgressView()
+                                .controlSize(.large)
+                        }
+                        .frame(minWidth: 700, maxWidth: 700, minHeight: 400, maxHeight: 400)
+                    case .BSOD:
+                        /**
+                         @todo Implement
+                         */
                         VStack {
                             ProgressView()
                                 .controlSize(.large)

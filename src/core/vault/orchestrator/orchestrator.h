@@ -105,7 +105,7 @@ namespace clientwarden::vault {
          */
         virtual OrchestratorError deleteFolder(ItemId uuid) = 0;
         /**
-         * @brief Ask the server for the icon and return a botan vector of the item.
+         * @brief Ask the server for the icon and return a string path of the item.
          */
         virtual std::expected<std::string, OrchestratorError> downloadIcon(
             const Botan::secure_vector<uint8_t>& url) = 0;
