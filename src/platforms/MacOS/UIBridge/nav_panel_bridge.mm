@@ -71,7 +71,9 @@
                 if (cipher.first == clientwarden::ItemType::Login) {
                     std::vector<Botan::secure_vector<uint8_t>> login_uri;
 
-                    main_vault.getItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(cipher.second)
+                    main_vault.value()
+                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(
+                            cipher.second)
                         ->getWebsites(login_uri);
 
                     if (login_uri.size() > 0) {
@@ -193,7 +195,7 @@
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .GetCiphers();
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -246,7 +248,7 @@
                     ->filterByUnbinned()
                      .filterByUnarchived()
                      .filterByFavorites()
-                     .GetCiphers();
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -297,7 +299,7 @@
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByBinned()
-                     .GetCiphers();
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -349,7 +351,7 @@
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByArchived()
-                     .GetCiphers();
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -401,8 +403,8 @@
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .FilterByType(clientwarden::ItemType::Login)
-                     .GetCiphers();
+                     .filterByType(clientwarden::ItemType::Login)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -454,8 +456,8 @@
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .FilterByType(clientwarden::ItemType::Card)
-                     .GetCiphers();
+                     .filterByType(clientwarden::ItemType::Card)
+                     .getItems();
                 
                 if (!ciphers.has_value()) {
                     NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -560,7 +562,7 @@
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .FilterByType(clientwarden::ItemType::Note)
+                     .filterByType(clientwarden::ItemType::Note)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -834,7 +836,8 @@
                     return items;
                 }
 
-                ciphers = v_inst.getQuery()
+                ciphers = main_vault.value()
+                    ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
                      .filterByFolder(c_uuid)

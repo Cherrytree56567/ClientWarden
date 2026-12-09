@@ -9,6 +9,28 @@ final class SettingsData: NSObject {
     }
 }
 
+@objc
+enum Theme : Int {
+    case Dark
+    case Light
+    case Auto
+}
+
+@objc
+enum SyncMethod : Int {
+    case Classic
+    case WebSocket
+    case None
+}
+
+@objc
+enum AutoLockType : Int {
+    case Timer
+    case AppBackgrounded
+    case Sleep
+    case None
+}
+
 @objcMembers
 @Observable
 final class SettingsPanel: NSObject {
@@ -18,14 +40,22 @@ final class SettingsPanel: NSObject {
     public var autoLockDelay: Int = 300
     public var allowScreenshots: Bool = false
     public var allowBioLogin: Bool = false
+    public var theme: Theme = Theme.Auto
+    public var sync_method: SyncMethod = SyncMethod.WebSocket
     
     @objc public var cb_logout: (() -> Bool)?
     @objc public var cb_getScrshot: (() -> Bool)?
     @objc public var cb_setScrshot: ((Bool) -> Bool)?
     @objc public var cb_getLockDelay: (() -> Int)?
     @objc public var cb_setLockDelay: ((Int) -> Bool)?
+    @objc public var cb_getAutoLockType: (() -> AutoLockType)?
+    @objc public var cb_setAutoLockType: ((AutoLockType) -> Bool)?
     @objc public var cb_getBioUnlock: (() -> Bool)?
     @objc public var cb_setBioUnlock: ((Bool) -> Bool)?
+    @objc public var cb_getTheme: (() -> Theme)?
+    @objc public var cb_setTheme: ((Theme) -> Bool)?
+    @objc public var cb_getSyncMethod: (() -> SyncMethod)?
+    @objc public var cb_setSyncMethod: ((SyncMethod) -> Bool)?
     
     var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
