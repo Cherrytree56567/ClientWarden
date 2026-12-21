@@ -18,11 +18,10 @@
 
 @implementation SidePanelBridge
 
-/*
- * Setup Callbacks will be called inside of the swift class
- * onAppear. Setup Callbacks will setup all the necessary
- * callbacks for that class.
- */
+/**
+ * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
+ *  callback.
+*/
 + (void)setupCallbacks {
     [self cb_favorite];
     [self cb_duplicate];
