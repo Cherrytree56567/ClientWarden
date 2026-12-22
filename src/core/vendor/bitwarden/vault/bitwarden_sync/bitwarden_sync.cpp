@@ -600,7 +600,7 @@ namespace clientwarden::vendor::bitwarden::vault {
                 }
 
                 std::expected<Botan::secure_vector<uint8_t>, StorageError> attachment_err =
-                    m_storage->readSecure(record.raw["url"], [](float) {});
+                    m_storage->readSecure(record.raw["url"]);
                 
                 if (!attachment_err.has_value()) {
                     result.failed.push_back(record);

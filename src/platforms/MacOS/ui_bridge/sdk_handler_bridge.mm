@@ -242,7 +242,7 @@ bool compareURLs(std::string url1, std::string url2) {
                     return @"";
                 }
                 
-                Botan::secure_vector<uint8_t> b_username = "";
+                Botan::secure_vector<uint8_t> b_username;
 
                 main_vault.value()
                     ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(c_uuid)
@@ -307,7 +307,7 @@ bool compareURLs(std::string url1, std::string url2) {
                     return @"";
                 }
                 
-                Botan::secure_vector<uint8_t> b_password = "";
+                Botan::secure_vector<uint8_t> b_password;
 
                 main_vault.value()
                     ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(c_uuid)

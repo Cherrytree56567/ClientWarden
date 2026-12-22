@@ -61,12 +61,15 @@ using namespace clientwarden;
             for (auto& cipher : ciphers) {
                 NSUUID* uuid = [[NSUUID alloc] initWithUUIDString:[NSString stringWithUTF8String: cipher.second.c_str()]];
 
-                std::string c_name;
+                Botan::secure_vector<uint8_t> b_name;
 
                 main_vault.value()->getItem(cipher.second)
-                    ->getName(c_name);
+                    ->getName(b_name);
 
-                NSString* name = [NSString stringWithUTF8String: c_name.c_str()];
+                NSString* name = [[NSString alloc]
+                                    initWithBytes:b_name.data()
+                                    length:b_name.size()
+                                    encoding:NSUTF8StringEncoding];
 
                 ClientwardenImage* img = nil;
 
@@ -80,7 +83,7 @@ using namespace clientwarden;
 
                     if (login_uri.size() > 0) {
                         std::expected<std::string, OrchestratorError> icon_res = 
-                            main_vault.value()->getOrchestrator().downloadIcon(login_uri[0]);
+                            main_vault.value()->getOrchestrator()->downloadIcon(login_uri[0]);
                         if (icon_res.has_value()) {
                             NSString* path = [NSString stringWithUTF8String: icon_res.value().c_str()];
 
@@ -113,34 +116,34 @@ using namespace clientwarden;
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"questionmark.app.dashed"];
                 }
 
-                clientwarden::ItemType i_type;
+                ::ItemType i_type;
                 switch (cipher.first) {
                     case clientwarden::ItemType::Login:
-                        i_type = clientwarden::ItemTypeLogin;
+                        i_type = ItemTypeLogin;
                         break;
                     case clientwarden::ItemType::Card:
-                        i_type = clientwarden::ItemTypeCard;
+                        i_type = ItemTypeCard;
                         break;
                     case clientwarden::ItemType::Identity:
-                        i_type = clientwarden::ItemTypeIdentity;
+                        i_type = ItemTypeIdentity;
                         break;
                     case clientwarden::ItemType::Note:
-                        i_type = clientwarden::ItemTypeNote;
+                        i_type = ItemTypeNote;
                         break;
                     case clientwarden::ItemType::SSHKey:
-                        i_type = clientwarden::ItemTypeSSHKey;
+                        i_type = ItemTypeSSHKey;
                         break;
                     case clientwarden::ItemType::BankAccount:
-                        i_type = clientwarden::ItemTypeBankAccount;
+                        i_type = ItemTypeBankAccount;
                         break;
                     case clientwarden::ItemType::DriversLicense:
-                        i_type = clientwarden::ItemTypeDriversLicense;
+                        i_type = ItemTypeDriversLicense;
                         break;
                     case clientwarden::ItemType::Passport:
-                        i_type = clientwarden::ItemTypePassport;
+                        i_type = ItemTypePassport;
                         break;
                     default:
-                        i_type = clientwarden::ItemTypeNote;
+                        i_type = ItemTypeNote;
                         break;
                 }
 
@@ -188,8 +191,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -204,7 +205,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -240,8 +241,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -257,7 +256,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -293,8 +292,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -308,7 +305,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -344,8 +341,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -360,7 +355,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -396,8 +391,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -405,7 +398,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(ItemType::Login)
+                     .filterByType(clientwarden::ItemType::Login)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -413,7 +406,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -449,8 +442,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -458,7 +449,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(ItemType::Card)
+                     .filterByType(clientwarden::ItemType::Card)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -466,7 +457,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -502,8 +493,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -511,7 +500,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(ItemType::Identity)
+                     .filterByType(clientwarden::ItemType::Identity)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -519,7 +508,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -555,8 +544,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -564,7 +551,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(ItemType::Note)
+                     .filterByType(clientwarden::ItemType::Note)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -572,7 +559,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -608,8 +595,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -617,7 +602,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(ItemType::SSHKey)
+                     .filterByType(clientwarden::ItemType::SSHKey)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -625,7 +610,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -661,8 +646,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -670,7 +653,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(ItemType::BankAccount)
+                     .filterByType(clientwarden::ItemType::BankAccount)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -678,7 +661,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -714,8 +697,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -723,7 +704,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(ItemType::DriversLicense)
+                     .filterByType(clientwarden::ItemType::DriversLicense)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -731,7 +712,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -767,8 +748,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -776,7 +755,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(ItemType::Passport)
+                     .filterByType(clientwarden::ItemType::Passport)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -784,7 +763,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -820,8 +799,6 @@ using namespace clientwarden;
                     return items;
                 }
 
-                std::string c_name = name.UTF8String;
-
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
                     ItemId>>, QueryError> ciphers;
 
@@ -842,7 +819,7 @@ using namespace clientwarden;
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByFolder(c_uuid)
+                     .filterByGroup(c_uuid)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -850,7 +827,7 @@ using namespace clientwarden;
                     return items;
                 }
 
-                return [ItemsPanelBridge getItems:ciphers.value()];
+                return [NavPanelBridge getItems:ciphers.value()];
             }
 
             NSMutableArray<ItemElement*>* items = [NSMutableArray array];
@@ -875,14 +852,14 @@ using namespace clientwarden;
             size_t vault_count = v_inst.getVaultCount();
 
             if (vault_count < 1) {
-                NSMutableArray<Folder*>* items = [NSMutableArray array];
+                NSMutableArray<::Folder*>* items = [NSMutableArray array];
                 return items;
             } else {
                 std::expected<std::shared_ptr<Vault>, VaultManagerError> main_vault = 
                     v_inst.getVault(v_inst.getMainVault());
                     
                 if (!main_vault.has_value()) {
-                    NSMutableArray<Folder*>* items = [NSMutableArray array];
+                    NSMutableArray<::Folder*>* items = [NSMutableArray array];
                     return items;
                 }
 
@@ -890,14 +867,14 @@ using namespace clientwarden;
                     main_vault.value()->getOrchestrator()->getRuntime()->getFolders();
                 
                 if (!folders_res.has_value()) {
-                    NSMutableArray<Folder*>* items = [NSMutableArray array];
+                    NSMutableArray<::Folder*>* items = [NSMutableArray array];
                     return items;
                 }
 
-                NSMutableArray<Folder*>* folders = [NSMutableArray array];
+                NSMutableArray<::Folder*>* folders = [NSMutableArray array];
 
                 NSUUID* empty_uuid = [[NSUUID alloc] initWithUUIDString:@"00000000-0000-0000-0000-000000000000"];
-                Folder* empty_folder = [[Folder alloc] initWithUuid:empty_uuid name:@""];
+                ::Folder* empty_folder = [[::Folder alloc] initWithUuid:empty_uuid name:@""];
                 [folders addObject:empty_folder];
 
                 for (const ItemId& c_uuid : folders_res.value()) {
@@ -917,14 +894,14 @@ using namespace clientwarden;
 
                     Botan::secure_scrub_memory(b_name.data(), b_name.size());
                     
-                    Folder* current_folder = [[Folder alloc] initWithUuid:uuid name:name];
+                    ::Folder* current_folder = [[::Folder alloc] initWithUuid:uuid name:name];
                     [folders addObject:current_folder];
                 }
 
                 return folders;
             }
 
-            NSMutableArray<Folder*>* items = [NSMutableArray array];
+            NSMutableArray<::Folder*>* items = [NSMutableArray array];
             return items;
         } catch (...) {
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -932,7 +909,7 @@ using namespace clientwarden;
                 [[ToastStore instance] addToast:toast];
             });
 
-            NSMutableArray<Folder*>* items = [NSMutableArray array];
+            NSMutableArray<::Folder*>* items = [NSMutableArray array];
             return items;
         }
     };
@@ -1062,7 +1039,7 @@ using namespace clientwarden;
                 Botan::secure_vector<uint8_t> b_name = 
                     utils::getSecureVector(name.UTF8String);
 
-                std::expected<void, FolderError> folder_res = main_vault.value()
+                std::expected<ItemId, FolderError> folder_res = main_vault.value()
                     ->getFolder(c_uuid)
                     ->setName(b_name)
                      .commitItem();

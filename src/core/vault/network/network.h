@@ -123,6 +123,10 @@ namespace clientwarden::vault {
         virtual ~Network() = default;
 
         /**
+         * @brief Vendor finds and populates the URLs from keychain.
+         */
+        virtual std::expected<void, NetworkError> getURLs() = 0;
+        /**
          * @brief Vendor chooses how many urls to use. It should store the URLs in keychain using
          * Settings and retrieve them later in the constructor.
          */

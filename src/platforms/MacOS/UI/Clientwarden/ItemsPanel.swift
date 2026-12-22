@@ -110,15 +110,19 @@ struct ItemsPanelView: View {
                             data.newItem(itemType: ItemType.SSHKey)
                             showNewItemCallout = false
                         }
-                        if (UIFeatures.instance.checkAbove26_8_1()) {
+                        if (UIFeatures.instance.checkBankAccount()) {
                             Button("Bank Account") {
                                 data.newItem(itemType: ItemType.BankAccount)
                                 showNewItemCallout = false
                             }
+                        }
+                        if (UIFeatures.instance.checkDriversLicense()) {
                             Button("Drivers License") {
                                 data.newItem(itemType: ItemType.DriversLicense)
                                 showNewItemCallout = false
                             }
+                        }
+                        if (UIFeatures.instance.checkPassport()) {
                             Button("Passport") {
                                 data.newItem(itemType: ItemType.Passport)
                                 showNewItemCallout = false

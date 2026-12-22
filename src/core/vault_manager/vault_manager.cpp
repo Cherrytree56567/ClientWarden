@@ -81,10 +81,6 @@ namespace clientwarden {
 
         LoginResult result = vault->login(cred);
 
-        if (!m_main_vault_set_) {
-            m_main_vault_ = o_id;
-        }
-
         if (std::holds_alternative<AuthResult>(result)) {
             if (std::get<AuthResult>(result) == AuthResult::Success) {
                 m_vaults_[o_id] = vault;
@@ -209,11 +205,14 @@ namespace clientwarden {
 
         m_data_ = nlohmann::json::parse(vault_mgr_string.value());
 
-        if (m_data_.contains("main_vault") && !m_data_["main_vault"].is_string()) {
+        if (m_data_.contains("main_vault") && m_data_["main_vault"].is_string()) {
             m_main_vault_ = m_data_["main_vault"];
             m_main_vault_set_ = true;
         }
 
+        /**
+         * @todo Save
+         */
         if (!m_data_.contains("vaults") || 
             !m_data_["vaults"].is_array()) {
             m_data_["vaults"] = nlohmann::json::array();
@@ -250,6 +249,11 @@ namespace clientwarden {
         return "None";
     }
 
+    /**
+     * @todo fix
+     * @note tbh idek whats happening here. Figure out a proper universal save func that
+     *  saves all the vault managers current values or just use the json directly.
+     */
     bool VaultManager::saveVault(Vendor vendor, ItemId id) {
         nlohmann::json vault_data;
         vault_data["vendor"] = getVendorString(vendor);
@@ -309,6 +313,12 @@ namespace clientwarden {
     }
 
     std::shared_ptr<Vault> VaultManager::createVault(Vendor vendor, ItemId id) {
+        if (!m_main_vault_set_) {
+            m_main_vault_ = id;
+
+            m_storage_.write("clientwarden.json", m_data_.dump(4));
+        }
+
         if (vendor == Vendor::BitWarden) {
             return std::make_shared<BitWardenVault>(id);
         }

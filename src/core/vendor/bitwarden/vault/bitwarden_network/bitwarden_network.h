@@ -21,6 +21,7 @@ namespace clientwarden::vendor::bitwarden::vault {
         /**
          * @brief See `network.h` - Network for all briefs
          */
+        std::expected<void, NetworkError> getURLs() override;
         std::expected<void, NetworkError> setURLs(const std::vector<Botan::secure_vector<uint8_t>>& urls) override;
         std::vector<std::string> requiredURLs() override;
 

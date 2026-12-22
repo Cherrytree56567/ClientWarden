@@ -237,12 +237,24 @@ struct ClientwardenApp: App {
                         }
                         .frame(minWidth: 700, maxWidth: 700, minHeight: 400, maxHeight: 400)
                     case .BSOD:
-                        /**
-                         @todo Implement
-                         */
-                        VStack {
-                            ProgressView()
-                                .controlSize(.large)
+                        VStack(alignment: .leading) {
+                            HStack(alignment: .top) {
+                                Text(":(")
+                                    .font(.system(size: 64, weight: .bold, design: .rounded))
+                                    .padding(32)
+                                    .padding(.leading, 20)
+                                
+                                Text("Oh No!")
+                                    .font(.system(size: 64, weight: .bold))
+                                    .padding(.top, 36)
+                            }
+                            HStack(alignment: .top) {
+                                Text("Clientwarden has crashed!")
+                                    .font(.system(size: 24))
+                                    .padding(.leading, 48)
+                                    .padding(.top, -36)
+                                    .frame(maxHeight: .infinity, alignment: .top)
+                            }
                         }
                         .frame(minWidth: 700, maxWidth: 700, minHeight: 400, maxHeight: 400)
                 }
@@ -301,5 +313,6 @@ struct ClientwardenApp: App {
 }
 
 #Preview {
+    
     PreviewData().test1()
 }

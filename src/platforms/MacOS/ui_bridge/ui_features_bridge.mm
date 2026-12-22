@@ -38,8 +38,8 @@ using namespace clientwarden;
                 }
 
                 std::expected<bool, VersioningError> versioning_err = 
-                    main_vault.value()->getVersioning()->hasFeature(std::underlying(
-                        vendor::bitwarden::vault::::BitwardenFeature::BankAccount));
+                    main_vault.value()->getVersioning()->hasFeature(std::to_underlying(
+                        vendor::bitwarden::vault::BitwardenFeature::BankAccount));
                 
                 if (!versioning_err.has_value()) {
                     return NO;
@@ -81,8 +81,8 @@ using namespace clientwarden;
                 }
 
                 std::expected<bool, VersioningError> versioning_err = 
-                    main_vault.value()->getVersioning()->hasFeature(std::underlying(
-                        vendor::bitwarden::vault::::BitwardenFeature::Passport));
+                    main_vault.value()->getVersioning()->hasFeature(std::to_underlying(
+                        vendor::bitwarden::vault::BitwardenFeature::Passport));
                 
                 if (!versioning_err.has_value()) {
                     return NO;
@@ -124,8 +124,8 @@ using namespace clientwarden;
                 }
 
                 std::expected<bool, VersioningError> versioning_err = 
-                    main_vault.value()->getVersioning()->hasFeature(std::underlying(
-                        vendor::bitwarden::vault::::BitwardenFeature::DriversLicense));
+                    main_vault.value()->getVersioning()->hasFeature(std::to_underlying(
+                        vendor::bitwarden::vault::BitwardenFeature::DriversLicense));
                 
                 if (!versioning_err.has_value()) {
                     return NO;

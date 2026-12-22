@@ -1,4 +1,5 @@
 #import "login_bridge.h"
+#include "network/network.h"
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
 #include "vault_manager/vault_manager.h"
@@ -84,9 +85,9 @@ using namespace clientwarden;
             /**
              * @brief Display the appropriate screen for the Multi Factor Challenge.
             */
-            if (std::holds_alternative<vault::MultiFactorChallenge>(login_res.value())) {
-                vault::MultiFactorChallenge mfc= 
-                    std::get<vault::MultiFactorChallenge>(login_res.value());
+            if (std::holds_alternative<clientwarden::vault::MultiFactorChallenge>(login_res.value())) {
+                clientwarden::vault::MultiFactorChallenge mfc = 
+                    std::get<clientwarden::vault::MultiFactorChallenge>(login_res.value());
                 
                 if (mfc.available_methods.size() < 1) {
                     dispatch_async(dispatch_get_main_queue(), ^{
@@ -96,19 +97,19 @@ using namespace clientwarden;
                     return NO;
                 }
 
-                if (mfc.available_methods[0] == vault::MultiFactorChallenge::TOTP) {
+                if (mfc.available_methods[0] == clientwarden::vault::MultiFactorAuth::TOTP) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypeTOTP;
                         ClientwardenWindow.instance.state = WindowStateLogin;
                     });
                     return YES;
-                } else if (mfc.available_methods[0] == vault::MultiFactorChallenge::Email) {
+                } else if (mfc.available_methods[0] == clientwarden::vault::MultiFactorAuth::Email) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypeEmail;
                         ClientwardenWindow.instance.state = WindowStateLogin;
                     });
                     return YES;
-                } else if (mfc.available_methods[0] == vault::MultiFactorChallenge::Passkey) {
+                } else if (mfc.available_methods[0] == clientwarden::vault::MultiFactorAuth::Passkey) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypePasskey;
                         ClientwardenWindow.instance.state = WindowStateLogin;
@@ -151,9 +152,9 @@ using namespace clientwarden;
 
             LoginViewType type = Login.instance.ViewType;
 
-            vault::MultiFactorProof proof;
-            proof.method = (type == LoginViewTypeTOTP ? vault::MultiFactorAuth::TOTP :
-                vault::MultiFactorAuth::Email);
+            clientwarden::vault::MultiFactorProof proof;
+            proof.method = (type == LoginViewTypeTOTP ? clientwarden::vault::MultiFactorAuth::TOTP :
+                clientwarden::vault::MultiFactorAuth::Email);
             proof.code = utils::getSecureVector(code.UTF8String);
             proof.remember = (bool)remember;
 
@@ -192,9 +193,9 @@ using namespace clientwarden;
             /**
              * @brief Display the appropriate screen for the Multi Factor Challenge.
             */
-            if (std::holds_alternative<vault::MultiFactorChallenge>(login_res.value())) {
-                vault::MultiFactorChallenge mfc= 
-                    std::get<vault::MultiFactorChallenge>(login_res.value());
+            if (std::holds_alternative<clientwarden::vault::MultiFactorChallenge>(login_res.value())) {
+                clientwarden::vault::MultiFactorChallenge mfc= 
+                    std::get<clientwarden::vault::MultiFactorChallenge>(login_res.value());
                 
                 if (mfc.available_methods.size() < 1) {
                     dispatch_async(dispatch_get_main_queue(), ^{
@@ -204,19 +205,19 @@ using namespace clientwarden;
                     return NO;
                 }
 
-                if (mfc.available_methods[0] == vault::MultiFactorChallenge::TOTP) {
+                if (mfc.available_methods[0] == clientwarden::vault::MultiFactorAuth::TOTP) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypeTOTP;
                         ClientwardenWindow.instance.state = WindowStateLogin;
                     });
                     return YES;
-                } else if (mfc.available_methods[0] == vault::MultiFactorChallenge::Email) {
+                } else if (mfc.available_methods[0] == clientwarden::vault::MultiFactorAuth::Email) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypeEmail;
                         ClientwardenWindow.instance.state = WindowStateLogin;
                     });
                     return YES;
-                } else if (mfc.available_methods[0] == vault::MultiFactorChallenge::Passkey) {
+                } else if (mfc.available_methods[0] == clientwarden::vault::MultiFactorAuth::Passkey) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypePasskey;
                         ClientwardenWindow.instance.state = WindowStateLogin;

@@ -27,10 +27,6 @@ namespace clientwarden {
                 [pb clearContents];
             }
         }).detach();
-
-        if (!str.empty()) {
-            Botan::secure_scrub_memory(str.data(), str.size());
-        }
     }
 
     void Clipboard::paste(Botan::secure_vector<uint8_t>& str) {

@@ -272,8 +272,8 @@ using namespace clientwarden;
                     return NO;
                 }
 
-                return (BOOL)main_vault.value()->getSettings()->getUnlockType() 
-                    == clientwarden::vault::UnlockType::Biometric;
+                return (BOOL)(main_vault.value()->getSettings()->getUnlockType() 
+                    == clientwarden::vault::UnlockType::Biometric);
             }
             
             return NO;
@@ -400,7 +400,7 @@ using namespace clientwarden;
 }
 
 + (void)cb_getSyncMethod {
-    SettingsPanel.instance.cb_getSyncMethod = ^SyncMethod() {
+    SettingsPanel.instance.cb_getSyncMethod = ^::SyncMethod() {
         try {
             VaultManager& v_inst = VaultManager::instance();
 
@@ -420,7 +420,7 @@ using namespace clientwarden;
                     main_vault.value()->getSettings()->getSyncMethod()
                 );
 
-                return (SyncMethod)type;
+                return (::SyncMethod)type;
             }
             
             return SyncMethodWebSocket;
@@ -436,7 +436,7 @@ using namespace clientwarden;
 }
 
 + (void)cb_setSyncMethod {
-    SettingsPanel.instance.cb_setSyncMethod = ^BOOL(SyncMethod value) {
+    SettingsPanel.instance.cb_setSyncMethod = ^BOOL(::SyncMethod value) {
         try {
             VaultManager& v_inst = VaultManager::instance();
 
@@ -453,7 +453,7 @@ using namespace clientwarden;
                 }
 
                 main_vault.value()->getSettings()->setSyncMethod(
-                    static_cast<vault::SyncMethod>(value));
+                    static_cast<clientwarden::vault::SyncMethod>(value));
 
                 return YES;
             }

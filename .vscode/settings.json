@@ -2,5 +2,5 @@
     "cmake.configureArgs": [
         "-DCMAKE_TOOLCHAIN_FILE=${workspaceFolder}/build/build/Debug/generators/conan_toolchain.cmake"
     ],
-    "C_Cpp.intelliSenseEngine": "disabled"
+    "clangd.arguments": ["--compile-commands-dir=${workspaceFolder}/build-lsp", "-std=c++26"],
 }

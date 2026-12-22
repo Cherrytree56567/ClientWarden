@@ -32,7 +32,7 @@ using namespace clientwarden;
                     return static_cast<NSInteger>(30);
                 }
 
-                return static_cast<NSInteger>(main_vault.value()->getSettings().getAutoLockDelay());
+                return static_cast<NSInteger>(main_vault.value()->getSettings()->getAutoLockDelay());
             }
 
             return static_cast<NSInteger>(30);
@@ -60,7 +60,7 @@ using namespace clientwarden;
                 }
 
                 return static_cast<ActivityMonitorType>(static_cast<int>(
-                    main_vault.value()->getSettings().getAutoLockType()));
+                    main_vault.value()->getSettings()->getAutoLockType()));
             }
 
             return ActivityMonitorTypeTimer;
@@ -87,8 +87,8 @@ using namespace clientwarden;
                     return NO;
                 }
                 
-                main_vault.value()->getSettings().setAutoLock(
-                    static_cast<vault::AutoLockType>(static_cast<int>(type)), 
+                main_vault.value()->getSettings()->setAutoLock(
+                    static_cast<clientwarden::vault::AutoLockType>(static_cast<int>(type)), 
                     static_cast<int>(delay));
                 
                 return YES;

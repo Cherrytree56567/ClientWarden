@@ -1,4 +1,6 @@
 #import "side_panel_bridge.h"
+#include <algorithm>
+#include <botan/secmem.h>
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
 #include <boost/algorithm/string.hpp>
@@ -98,31 +100,31 @@ using namespace clientwarden;
  * @brief Duplicates the Item
  */
 + (void)cb_duplicate {
-    SidePanel.instance.cb_duplicate = ^ItemElement* _Nonnull(NSUUID* uuid, ItemType i_type) {
+    SidePanel.instance.cb_duplicate = ^ItemElement* _Nonnull(NSUUID* uuid, ::ItemType i_type) {
         try {
             VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
             if (vault_count < 1) {
-                return NO;
+                return nil;
             } else {
                 std::expected<std::shared_ptr<Vault>, VaultManagerError> main_vault = 
                     v_inst.getVault(v_inst.getMainVault());
                     
                 if (!main_vault.has_value()) {
-                    return NO;
+                    return nil;
                 }
 
                 std::string c_uuid = uuid.UUIDString.UTF8String;
                 std::transform(c_uuid.begin(), c_uuid.end(), c_uuid.begin(), ::tolower);
 
                 std::string c_duplicated_id = "";
-                Botan::secure_vector<uint8_t> b_name = "";
+                Botan::secure_vector<uint8_t> b_name;
                 ClientwardenImage* img = nil;
 
                 if (i_type == ItemTypeLogin) {
-                    std::vector<std::string> login_uris;
+                    std::vector<Botan::secure_vector<uint8_t>> login_uris;
 
                     main_vault.value()
                         ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(
@@ -146,9 +148,8 @@ using namespace clientwarden;
                         img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"globe"];
                     }
 
-                    for (std::string& uri : login_uris) {
+                    for (Botan::secure_vector<uint8_t>& uri : login_uris) {
                         Botan::secure_scrub_memory(uri.data(), uri.size());
-                        uri.clear();
                     }
                 } else if (i_type == ItemTypeCard) {
                     main_vault.value()
@@ -838,7 +839,7 @@ static bool sidebar(NSUUID* uuid) {
             }
 
             NSString* name = nil;
-            ItemType type = ItemTypeLogin;
+            ::ItemType type = ItemTypeLogin;
             ClientwardenImage* img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"questionmark.app.dashed"];
             NSUUID* folder_uuid = nil;
             bool favorite = false;
@@ -858,7 +859,7 @@ static bool sidebar(NSUUID* uuid) {
 
             Botan::secure_vector<uint8_t> b_name;
             std::vector<ItemId> c_groups;
-            ItemType c_type;
+            clientwarden::ItemType c_type;
             std::vector<CustomField> c_custom_fields;
             std::string c_creation = "";
             std::string c_modification = "";
@@ -878,10 +879,14 @@ static bool sidebar(NSUUID* uuid) {
                 ->getType(c_type)
                 ->getAttachmentIds(c_attach_ids);
                 
-            NSString* s_folder_uuid = [NSString stringWithUTF8String: c_folderID.c_str()];
+            NSString* s_folder_uuid = @"";
+            if (c_groups.size() > 0) {
+                s_folder_uuid = [NSString stringWithUTF8String: c_groups[0].c_str()];
+            }
+
             folder_uuid = [[NSUUID alloc] initWithUUIDString: s_folder_uuid];
                 
-            for (const ItemId& c_id : c_attach_ids) {
+            for (ItemId& c_id : c_attach_ids) {
                 NSString* uuid = [NSString stringWithUTF8String: c_id.c_str()];
 
                 Botan::secure_vector<uint8_t> b_attach_name;
@@ -912,32 +917,32 @@ static bool sidebar(NSUUID* uuid) {
             Botan::secure_scrub_memory(b_notes.data(), b_notes.size());
 
             switch (c_type) {
-                case ItemType::Login:
+                case clientwarden::ItemType::Login:
                     type = ItemTypeLogin;
                     break;
-                case ItemType::Card:
+                case clientwarden::ItemType::Card:
                     type = ItemTypeCard;
                     break;
-                case ItemType::Identity:
+                case clientwarden::ItemType::Identity:
                     type = ItemTypeIdentity;
                     break;
-                case ItemType::Note:
+                case clientwarden::ItemType::Note:
                     type = ItemTypeNote;
                     break;
-                case ItemType::SSHKey:
+                case clientwarden::ItemType::SSHKey:
                     type = ItemTypeSSHKey;
                     break;
-                case ItemType::BankAccount:
+                case clientwarden::ItemType::BankAccount:
                     type = ItemTypeBankAccount;
                     break;
-                case ItemType::DriversLicense:
+                case clientwarden::ItemType::DriversLicense:
                     type = ItemTypeDriversLicense;
                     break;
-                case ItemType::Passport:
+                case clientwarden::ItemType::Passport:
                     type = ItemTypePassport;
                     break;
                 default:
-                    type = ItemTypeNotes;
+                    type = ItemTypeNote;
                     break;
             }
 
@@ -953,24 +958,24 @@ static bool sidebar(NSUUID* uuid) {
                 FieldItemType type = (FieldItemType)((int)field.type);
 
                 FieldItemData* field_item = [[FieldItemData alloc] initWithTitle:title value:value type:type];
-                [customFields addObject:field_item];
+                [custom_fields addObject:field_item];
 
                 Botan::secure_scrub_memory(field.name.data(), field.name.size());
                 Botan::secure_scrub_memory(field.value.data(), field.value.size());
             }
 
             NSString* creation = [NSString stringWithFormat:@"Creation: %s", c_creation.c_str()];
-            [itemHistory addObject: creation];
+            [item_history addObject: creation];
 
             NSString* modification = [NSString stringWithFormat:@"Modification: %s", c_modification.c_str()];
-            [itemHistory addObject: modification];
+            [item_history addObject: modification];
 
             if (c_deletion != "none") {
                 NSString* deletion = [NSString stringWithFormat:@"Deletion: %s", c_deletion.c_str()];
-                [itemHistory addObject: deletion];
+                [item_history addObject: deletion];
             }
 
-            if (c_type == ItemType::Login) {
+            if (c_type == clientwarden::ItemType::Login) {
                 Botan::secure_vector<uint8_t> b_username;
                 Botan::secure_vector<uint8_t> b_password;
                 Botan::secure_vector<uint8_t> b_totp;
@@ -983,9 +988,9 @@ static bool sidebar(NSUUID* uuid) {
                     ->getPassword(b_password)
                     ->getTotpSecret(b_totp)
                     ->getWebsites(b_websites)
-                    ->getPasswordHistory(c_password_history)
+                    ->getPasswordHistory(c_password_history);
 
-                NSString* username = [[[NSString alloc] initWithBytes:b_username.data()
+                NSString* username = [[NSString alloc] initWithBytes:b_username.data()
                     length:b_username.size()
                     encoding:NSUTF8StringEncoding];
                 NSString* password = [[NSString alloc] initWithBytes:b_password.data()
@@ -1014,9 +1019,11 @@ static bool sidebar(NSUUID* uuid) {
                         ->getTotp(code);
                         
                     int64_t refresh_date = static_cast<int64_t>(
-                        std::chrono::system_clock::to_time_t(code.remaining));
+                        std::chrono::system_clock::to_time_t(code.expiry));
                     NSInteger max_timer = (NSInteger)code.period;
-                    NSString* code_value = [NSString stringWithUTF8String: code.code.c_str()];
+                    NSString* code_value = [[NSString alloc] initWithBytes:code.code.data()
+                        length:code.code.size()
+                        encoding:NSUTF8StringEncoding];
 
                     return [[TOTPResult alloc] initWithRefreshDate:refresh_date maxTimer:max_timer value:code_value];
                 }];
@@ -1054,10 +1061,10 @@ static bool sidebar(NSUUID* uuid) {
                                                                         value: websites
                                                                         type:GenericItemTypeWebsite];
                     
-                [itemFields addObject: username_item];
-                [itemFields addObject: password_item];
-                [itemFields addObject: totp_item];
-                [itemFields addObject: website_item];
+                [item_fields addObject: username_item];
+                [item_fields addObject: password_item];
+                [item_fields addObject: totp_item];
+                [item_fields addObject: website_item];
 
                 password_history = [NSMutableArray arrayWithCapacity: c_password_history.size()];
 
@@ -1072,7 +1079,7 @@ static bool sidebar(NSUUID* uuid) {
                                                         timeStyle:NSDateFormatterShortStyle];
                     
                     PasswordHistoryItem* item = [[PasswordHistoryItem alloc] initWithDate:s_date password:pass];
-                    [passwordHistory addObject: item];
+                    [password_history addObject: item];
 
                     Botan::secure_scrub_memory(c_password.password.data(), c_password.password.size());
                 }
@@ -1080,7 +1087,7 @@ static bool sidebar(NSUUID* uuid) {
                 Botan::secure_scrub_memory(b_username.data(), b_username.size());
                 Botan::secure_scrub_memory(b_password.data(), b_password.size());
                 Botan::secure_scrub_memory(b_totp.data(), b_totp.size());
-            } else if (c_type == ClientWarden::CipherType::Card) {
+            } else if (c_type == clientwarden::ItemType::Card) {
                 Botan::secure_vector<uint8_t> b_brand;
                 Botan::secure_vector<uint8_t> b_cardholder_name;
                 Botan::secure_vector<uint8_t> b_code;
@@ -1139,11 +1146,11 @@ static bool sidebar(NSUUID* uuid) {
                                                                         value: expiration
                                                                         type:GenericItemTypeDate];
                     
-                [itemFields addObject: brand_item];
-                [itemFields addObject: cardholder_name_item];
-                [itemFields addObject: number_item];
-                [itemFields addObject: code_item];
-                [itemFields addObject: expiration_item];
+                [item_fields addObject: brand_item];
+                [item_fields addObject: cardholder_name_item];
+                [item_fields addObject: number_item];
+                [item_fields addObject: code_item];
+                [item_fields addObject: expiration_item];
 
                 img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"creditcard"];
                 
@@ -1154,7 +1161,7 @@ static bool sidebar(NSUUID* uuid) {
                 Botan::secure_scrub_memory(b_exp_year.data(), b_exp_year.size());
                 Botan::secure_scrub_memory(expiry.data(), expiry.size());
                 Botan::secure_scrub_memory(b_number.data(), b_number.size());
-            } else if (c_type == ClientWarden::CipherType::Identity) {
+            } else if (c_type == clientwarden::ItemType::Identity) {
                 Botan::secure_vector<uint8_t> b_addr1;
                 Botan::secure_vector<uint8_t> b_addr2;
                 Botan::secure_vector<uint8_t> b_addr3;
@@ -1196,17 +1203,17 @@ static bool sidebar(NSUUID* uuid) {
                     ->getUsername(b_username);
                 
                 Botan::secure_vector<uint8_t> b_locality;
-                expiry.reserve(b_postal_code.size() + 2 + b_city.size() + 2 + b_state.size() + 2 + b_country.size());
-                expiry.insert(expiry.end(), b_postal_code.begin(), b_postal_code.end());
-                expiry.push_back(static_cast<uint8_t>(','));
-                expiry.push_back(static_cast<uint8_t>(' '));
-                expiry.insert(expiry.end(), b_city.begin(), b_city.end());
-                expiry.push_back(static_cast<uint8_t>(','));
-                expiry.push_back(static_cast<uint8_t>(' '));
-                expiry.insert(expiry.end(), b_state.begin(), b_state.end());
-                expiry.push_back(static_cast<uint8_t>(','));
-                expiry.push_back(static_cast<uint8_t>(' '));
-                expiry.insert(expiry.end(), b_country.begin(), b_country.end());
+                b_locality.reserve(b_postal_code.size() + 2 + b_city.size() + 2 + b_state.size() + 2 + b_country.size());
+                b_locality.insert(b_locality.end(), b_postal_code.begin(), b_postal_code.end());
+                b_locality.push_back(static_cast<uint8_t>(','));
+                b_locality.push_back(static_cast<uint8_t>(' '));
+                b_locality.insert(b_locality.end(), b_city.begin(), b_city.end());
+                b_locality.push_back(static_cast<uint8_t>(','));
+                b_locality.push_back(static_cast<uint8_t>(' '));
+                b_locality.insert(b_locality.end(), b_state.begin(), b_state.end());
+                b_locality.push_back(static_cast<uint8_t>(','));
+                b_locality.push_back(static_cast<uint8_t>(' '));
+                b_locality.insert(b_locality.end(), b_country.begin(), b_country.end());
 
                 NSString* addr1 = [[NSString alloc] initWithBytes:b_addr1.data()
                     length:b_addr1.size()
@@ -1304,18 +1311,18 @@ static bool sidebar(NSUUID* uuid) {
                                                                         value: locality
                                                                         type:GenericItemTypeGeneric];
                     
-                [itemFields addObject: name_item];
-                [itemFields addObject: username_item];
-                [itemFields addObject: company_item];
-                [itemFields addObject: ssn_item];
-                [itemFields addObject: passport_num_item];
-                [itemFields addObject: license_num_item];
-                [itemFields addObject: email_item];
-                [itemFields addObject: phone_item];
-                [itemFields addObject: addr1_item];
-                [itemFields addObject: addr2_item];
-                [itemFields addObject: addr3_item];
-                [itemFields addObject: locality_item];
+                [item_fields addObject: name_item];
+                [item_fields addObject: username_item];
+                [item_fields addObject: company_item];
+                [item_fields addObject: ssn_item];
+                [item_fields addObject: passport_num_item];
+                [item_fields addObject: license_num_item];
+                [item_fields addObject: email_item];
+                [item_fields addObject: phone_item];
+                [item_fields addObject: addr1_item];
+                [item_fields addObject: addr2_item];
+                [item_fields addObject: addr3_item];
+                [item_fields addObject: locality_item];
 
                 img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"person.text.rectangle"];
 
@@ -1338,9 +1345,9 @@ static bool sidebar(NSUUID* uuid) {
                 Botan::secure_scrub_memory(b_title.data(), b_title.size());
                 Botan::secure_scrub_memory(b_username.data(), b_username.size());
                 Botan::secure_scrub_memory(b_locality.data(), b_locality.size());
-            } else if (c_type == ClientWarden::CipherType::Note) {
+            } else if (c_type == clientwarden::ItemType::Note) {
                 img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"pad.header"];
-            } else if (c_type == ClientWarden::CipherType::SSHKey) {
+            } else if (c_type == clientwarden::ItemType::SSHKey) {
                 Botan::secure_vector<uint8_t> b_fingerprint;
                 Botan::secure_vector<uint8_t> b_priv_key;
                 Botan::secure_vector<uint8_t> b_pub_key;
@@ -1373,16 +1380,16 @@ static bool sidebar(NSUUID* uuid) {
                                                                     value: pub_key
                                                                     type:GenericItemTypePassword];
                     
-                [itemFields addObject: fingerprint_item];
-                [itemFields addObject: priv_key_item];
-                [itemFields addObject: pub_key_item];
+                [item_fields addObject: fingerprint_item];
+                [item_fields addObject: priv_key_item];
+                [item_fields addObject: pub_key_item];
 
                 img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"key.viewfinder"];
                     
                 Botan::secure_scrub_memory(b_fingerprint.data(), b_fingerprint.size());
                 Botan::secure_scrub_memory(b_priv_key.data(), b_priv_key.size());
                 Botan::secure_scrub_memory(b_pub_key.data(), b_pub_key.size());
-            }/* else if (c_type == ClientWarden::CipherType::BankAccount) {
+            }/* else if (c_type == clientwarden::ItemType::BankAccount) {
                 std::string c_bankName = "";
                 std::string c_nameOnAccount = "";
                 std::string c_accountType = "";
@@ -1491,7 +1498,7 @@ static bool sidebar(NSUUID* uuid) {
                 c_iban.clear();
                 OPENSSL_cleanse(c_bankContactPhone.data(), c_bankContactPhone.size());
                 c_bankContactPhone.clear();
-            } else if (c_type == ClientWarden::CipherType::DriversLicense) {
+            } else if (c_type == clientwarden::ItemType::DriversLicense) {
                 std::string c_firstName = "";
                 std::string c_middleName = "";
                 std::string c_lastName = "";
@@ -1601,7 +1608,7 @@ static bool sidebar(NSUUID* uuid) {
                 c_issuingAuthority.clear();
                 OPENSSL_cleanse(c_licenseClass.data(), c_licenseClass.size());
                 c_licenseClass.clear();
-            } else if (c_type == ClientWarden::CipherType::Passport) {
+            } else if (c_type == clientwarden::ItemType::Passport) {
                 /*
                 * TODO: Implement Passport
                 /
@@ -1824,8 +1831,7 @@ static bool sidebar(NSUUID* uuid) {
             Botan::secure_scrub_memory(b_password.data(), b_password.size());
 
             if (!checkReprompt.has_value() || 
-                (checkReprompt.has_value() && checkReprompt.value() 
-                    != AuthResult::Success)) {
+                (checkReprompt.has_value() && checkReprompt.value())) {
                 SidePanel.instance.isReprompt = false;
                 SidePanel.instance.repromptFailed = false;
 
@@ -1956,7 +1962,7 @@ static bool sidebar(NSUUID* uuid) {
                         NSString* file_name = panel.URL.lastPathComponent;
 
                         NSError* attr_res = nil;
-                        NSDictionary* attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:&attrRes];
+                        NSDictionary* attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:&attr_res];
 
                         if (attrs) {
                             uint64_t file_size = [attrs fileSize];
@@ -2008,7 +2014,7 @@ static bool sidebar(NSUUID* uuid) {
 
                             std::expected<ItemId, ItemError> att_res = main_vault.value()
                                 ->getItem(c_uuid)
-                                ->addAttachment(b_file_name, t, c_new_attach_id, [temp_attach_id](float progress) {
+                                ->addAttachment(b_file_name, b_content, c_new_attach_id, [temp_attach_id](float progress) {
                                     dispatch_async(dispatch_get_main_queue(), ^{
                                         [SidePanel.instance updateProgressWithId:temp_attach_id progress:(double)progress];
                                     });
@@ -2114,7 +2120,7 @@ static bool sidebar(NSUUID* uuid) {
  * @brief Locates and saves the fields in the sidebar to the item.
  */
 + (void)cb_save {
-    SidePanel.instance.cb_save = ^BOOL(NSUUID* uuid, NSString* name, ItemType type, BOOL reprompt, NSUUID* folderUUID, 
+    SidePanel.instance.cb_save = ^BOOL(NSUUID* uuid, NSString* name, ::ItemType type, BOOL reprompt, NSUUID* folderUUID, 
                                        NSArray<GenericItemData*>* itemFields, NSArray<FieldItemData*>* customFields, NSString* notes) {
         try {
             VaultManager& v_inst = VaultManager::instance();
@@ -2260,7 +2266,7 @@ static bool sidebar(NSUUID* uuid) {
                                 b_exp_year = utils::getSecureVector(c_field.substr(pos + 1));
                             }
 
-                            Botan::secure_scrub_memory(c_field.data(), c_field.value());
+                            Botan::secure_scrub_memory(c_field.data(), c_field.size());
                         }
                     }
 
@@ -2349,13 +2355,13 @@ static bool sidebar(NSUUID* uuid) {
                         ->setCompany(b_company)
                         ->setCountry(b_country)
                         ->setEmail(b_email)
-                        ->setFirstName(b_firstName)
-                        ->setLastName(b_lastName)
-                        ->setLicenceNumber(b_licenseNum)
-                        ->setMiddleName(b_middleName)
-                        ->setPassportNumber(b_passportNum)
+                        ->setFirstName(b_first_name)
+                        ->setLastName(b_last_name)
+                        ->setLicenceNumber(b_license_num)
+                        ->setMiddleName(b_middle_name)
+                        ->setPassportNumber(b_passport_num)
                         ->setPhone(b_phone)
-                        ->setPostalCode(b_postalCode)
+                        ->setPostalCode(b_postal_code)
                         ->setSSN(b_ssn)
                         ->setState(b_state)
                         ->setTitle(b_title)
@@ -2698,6 +2704,13 @@ static bool sidebar(NSUUID* uuid) {
             Botan::secure_vector<uint8_t> b_password;
             
             password_gen.memorable(size, (bool)caps, b_password); 
+
+            NSString* password = [[NSString alloc] initWithBytes:b_password.data()
+                length:b_password.size()
+                encoding:NSUTF8StringEncoding];
+            
+            Botan::secure_scrub_memory(b_password.data(), b_password.size());
+
             return password;
         } catch (...) {
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -2721,7 +2734,7 @@ static bool sidebar(NSUUID* uuid) {
 
             Botan::secure_vector<uint8_t> b_password;
             
-            passwordGen.pin(size, b_password);
+            password_gen.pin(size, b_password);
 
             NSString* password = [[NSString alloc] initWithBytes:b_password.data()
                 length:b_password.size()

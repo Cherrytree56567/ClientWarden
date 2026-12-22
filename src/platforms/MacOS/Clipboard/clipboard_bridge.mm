@@ -1,8 +1,12 @@
 #include "clipboard_bridge.h"
+#import <Cocoa/Cocoa.h>
+#import "clientwarden-Swift.h"
 #include "vault/clipboard/clipboard.h"
 #include "vault_manager/vault_manager.h"
 
 @implementation CWClipboard
+
+using namespace clientwarden;
 
 - (void)copy:(NSString*)str {
     try {

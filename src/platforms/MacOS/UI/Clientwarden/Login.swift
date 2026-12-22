@@ -81,6 +81,7 @@ final class Login: NSObject {
     public var email: String = ""
     public var password: String = ""
     public var code: String = ""
+    public var remember: Bool = false
     
     func clearData() {
         email = ""
@@ -141,12 +142,15 @@ final class Login: NSObject {
     
     func submitCode() {
         let code = self.code
+        let remember = self.remember
+        
         self.password = ""
         self.code = ""
+        self.remember = false
         ClientwardenWindow.instance.state = WindowState.Empty
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let res = self?.cb_submitCode?(code)
+            let res = self?.cb_submitCode?(code, remember)
 
             DispatchQueue.main.async {
                 if let r_res = res {
@@ -395,6 +399,12 @@ struct LoginView: View {
                         .frame(width: 200)
                         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 8))
                         .focused($focusedField, equals: .Code)
+                    
+                    Toggle("Remember", isOn: $data.remember)
+                        .toggleStyle(.checkbox)
+                        .frame(width: 200, alignment: .leading)
+                        .padding(4)
+                    
                     Button {
                         withAnimation {
                             data.submitCode()

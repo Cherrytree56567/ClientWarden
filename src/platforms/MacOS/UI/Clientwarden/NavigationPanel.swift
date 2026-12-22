@@ -268,13 +268,17 @@ struct NavigationPanelView: View {
                 Label("SSH Key", systemImage: "key.viewfinder")
                     .tag(NavItems.sshkey)
                 
-                if (UIFeatures.instance.checkAbove26_8_1()) {
+                if (UIFeatures.instance.checkBankAccount()) {
                     Label("Bank Account", systemImage: "dollarsign.circle")
                         .tag(NavItems.bank_account)
-                    
+                }
+                
+                if (UIFeatures.instance.checkDriversLicense()) {
                     Label("Drivers License", systemImage: "licenseplate")
                         .tag(NavItems.drivers_license)
-                    
+                }
+                
+                if (UIFeatures.instance.checkPassport()) {
                     Label("Passport", systemImage: "list.bullet.rectangle.portrait")
                         .tag(NavItems.passport)
                 }

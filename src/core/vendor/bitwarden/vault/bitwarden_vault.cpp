@@ -2,6 +2,7 @@
 
 namespace clientwarden::vendor::bitwarden {
     BitWardenVault::BitWardenVault(ItemId uuid) : Vault(uuid) {
+        m_crypto = std::make_shared<BitwardenCrypto>();
         m_network = std::make_shared<BitwardenNetwork>(m_settings);
         m_runtime = std::make_shared<BitwardenRuntime>(getStorage());
         m_versioning = std::make_shared<BitwardenVersioning>(m_network, m_runtime);
@@ -18,6 +19,8 @@ namespace clientwarden::vendor::bitwarden {
         } else {
             m_state = AuthState::LoggedOut;
         }
+        spdlog::info("vault created: uuid={} vault={} runtime={}", uuid,
+    static_cast<const void*>(this), static_cast<const void*>(m_runtime.get()));
     }
 
     BitWardenVault::~BitWardenVault() {
@@ -318,6 +321,12 @@ namespace clientwarden::vendor::bitwarden {
         RuntimeError vault_err = m_runtime->loadVault();
 
         if (vault_err != RuntimeError::Success) {
+            return AuthResult::InvalidVault;
+        }
+
+        std::expected<void, NetworkError> net_err = m_network->getURLs();
+
+        if (!net_err.has_value()) {
             return AuthResult::InvalidVault;
         }
 

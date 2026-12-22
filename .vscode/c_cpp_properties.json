@@ -6,7 +6,8 @@
                 ".",
                 "${workspaceFolder}/src",
                 "${workspaceFolder}/src/core",
-                "${workspaceFolder}/src/core/vault"
+                "${workspaceFolder}/src/core/vault",
+                "/Users/ronitd/Documents/Clientwarden/build/build/ClientWarden.build/Debug/DerivedSources"
             ],
             "compileCommands": [
                 "${workspaceFolder}/build/compile_commands.json"

@@ -35,4 +35,8 @@ namespace clientwarden {
     std::shared_ptr<Network> Vault::getNetwork() {
         return m_network;
     }
+    
+    std::shared_ptr<Clipboard> Vault::getClipboard() {
+        return m_clipboard;
+    }
 }

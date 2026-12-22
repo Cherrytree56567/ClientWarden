@@ -89,7 +89,66 @@ namespace clientwarden::vendor::bitwarden::vault {
     }
 
     BitwardenNetwork::BitwardenNetwork(std::shared_ptr<Settings> settings) : Network(settings) {
+        /**
+         * @todo Get URLs
+         */
+        
+    }
 
+    std::expected<void, NetworkError> BitwardenNetwork::getURLs() {
+        std::expected<Botan::secure_vector<uint8_t>, SettingsError> main_result = 
+            m_settings->keychainGet("mainUrl");
+        
+        if (!main_result.has_value()) {
+            return std::unexpected(NetworkError::SettingsError);
+        }
+
+        std::expected<Botan::secure_vector<uint8_t>, SettingsError> api_result = 
+            m_settings->keychainGet("apiUrl");
+        
+        if (!api_result.has_value()) {
+            return std::unexpected(NetworkError::SettingsError);
+        }
+
+        std::expected<Botan::secure_vector<uint8_t>, SettingsError> vault_result = 
+            m_settings->keychainGet("vaultUrl");
+        
+        if (!vault_result.has_value()) {
+            return std::unexpected(NetworkError::SettingsError);
+        }
+
+        std::expected<Botan::secure_vector<uint8_t>, SettingsError> icon_result = 
+            m_settings->keychainGet("iconUrl");
+        
+        if (!icon_result.has_value()) {
+            return std::unexpected(NetworkError::SettingsError);
+        }
+
+        std::expected<Botan::secure_vector<uint8_t>, SettingsError> wss_result = 
+            m_settings->keychainGet("webSocketUrl");
+        
+        if (!wss_result.has_value()) {
+            return std::unexpected(NetworkError::SettingsError);
+        }
+
+        m_api_client_ = std::make_shared<httplib::Client>(utils::getString(api_result.value()));
+        m_api_client_->set_connection_timeout(5);
+        m_vault_client_ = std::make_shared<httplib::Client>(utils::getString(vault_result.value()));
+        m_vault_client_->set_connection_timeout(5);
+        m_icon_client_ = std::make_shared<httplib::Client>(utils::getString(icon_result.value()));
+        m_icon_client_->set_connection_timeout(2);
+        m_icon_client_->set_read_timeout(3);
+
+        m_urls.clear();
+        m_urls.push_back(main_result.value());
+        m_urls.push_back(api_result.value());
+        m_urls.push_back(vault_result.value());
+        m_urls.push_back(icon_result.value());
+        m_urls.push_back(wss_result.value());
+
+        m_init_ = true;
+
+        return {};
     }
 
     /**
