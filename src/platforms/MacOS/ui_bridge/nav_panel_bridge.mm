@@ -1,12 +1,14 @@
 #import "nav_panel_bridge.h"
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
-#include "vault/vault.h"
+#include "vault_manager/vault_manager.h"
 #include "vendor/bitwarden/bitwarden_items/bitwarden_login_item/bitwarden_login_item.h"
 
 #include <chrono>
 
 @implementation NavPanelBridge
+
+using namespace clientwarden;
 
 /**
  * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
@@ -36,9 +38,9 @@
  * @brief getItems turns a list of items into UI ItemElement's.
  */
 + (NSArray<ItemElement*>*)getItems:(
-    std::vector<std::pair<clientwarden::ItemType, clientwarden::ItemId>>)ciphers {
+    std::vector<std::pair<clientwarden::ItemType, ItemId>>)ciphers {
     try {
-        clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+        VaultManager& v_inst = VaultManager::instance();
 
         size_t vault_count = v_inst.getVaultCount();
 
@@ -61,7 +63,7 @@
 
                 std::string c_name;
 
-                main_vault.getItem(cipher.second)
+                main_vault.value()->getItem(cipher.second)
                     ->getName(c_name);
 
                 NSString* name = [NSString stringWithUTF8String: c_name.c_str()];
@@ -72,13 +74,13 @@
                     std::vector<Botan::secure_vector<uint8_t>> login_uri;
 
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(
+                        ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(
                             cipher.second)
                         ->getWebsites(login_uri);
 
                     if (login_uri.size() > 0) {
                         std::expected<std::string, OrchestratorError> icon_res = 
-                            main_vault.getOrchestrator().downloadIcon(login_uri[0]);
+                            main_vault.value()->getOrchestrator().downloadIcon(login_uri[0]);
                         if (icon_res.has_value()) {
                             NSString* path = [NSString stringWithUTF8String: icon_res.value().c_str()];
 
@@ -111,34 +113,34 @@
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"questionmark.app.dashed"];
                 }
 
-                ItemType i_type;
+                clientwarden::ItemType i_type;
                 switch (cipher.first) {
                     case clientwarden::ItemType::Login:
-                        i_type = ItemTypeLogin;
+                        i_type = clientwarden::ItemTypeLogin;
                         break;
                     case clientwarden::ItemType::Card:
-                        i_type = ItemTypeCard;
+                        i_type = clientwarden::ItemTypeCard;
                         break;
                     case clientwarden::ItemType::Identity:
-                        i_type = ItemTypeIdentity;
+                        i_type = clientwarden::ItemTypeIdentity;
                         break;
                     case clientwarden::ItemType::Note:
-                        i_type = ItemTypeNote;
+                        i_type = clientwarden::ItemTypeNote;
                         break;
                     case clientwarden::ItemType::SSHKey:
-                        i_type = ItemTypeSSHKey;
+                        i_type = clientwarden::ItemTypeSSHKey;
                         break;
                     case clientwarden::ItemType::BankAccount:
-                        i_type = ItemTypeBankAccount;
+                        i_type = clientwarden::ItemTypeBankAccount;
                         break;
                     case clientwarden::ItemType::DriversLicense:
-                        i_type = ItemTypeDriversLicense;
+                        i_type = clientwarden::ItemTypeDriversLicense;
                         break;
                     case clientwarden::ItemType::Passport:
-                        i_type = ItemTypePassport;
+                        i_type = clientwarden::ItemTypePassport;
                         break;
                     default:
-                        i_type = ItemTypeNote;
+                        i_type = clientwarden::ItemTypeNote;
                         break;
                 }
 
@@ -170,7 +172,7 @@
 + (void)cb_AllItems {
     NavigationPanel.instance.cb_allItems = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -189,7 +191,7 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
@@ -222,7 +224,7 @@
 + (void)cb_Favorites {
     NavigationPanel.instance.cb_favorites = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -241,7 +243,7 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
@@ -275,7 +277,7 @@
 + (void)cb_Trash {
     NavigationPanel.instance.cb_trash = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -294,7 +296,7 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
@@ -326,7 +328,7 @@
 + (void)cb_archived {
     NavigationPanel.instance.cb_archived = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -345,7 +347,7 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
@@ -378,7 +380,7 @@
 + (void)cb_Login {
     NavigationPanel.instance.cb_login = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -397,13 +399,13 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(clientwarden::ItemType::Login)
+                     .filterByType(ItemType::Login)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -431,7 +433,7 @@
 + (void)cb_Card {
     NavigationPanel.instance.cb_card = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -450,13 +452,13 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(clientwarden::ItemType::Card)
+                     .filterByType(ItemType::Card)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -484,7 +486,7 @@
 + (void)cb_Identity {
     NavigationPanel.instance.cb_identity = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -503,13 +505,13 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(clientwarden::ItemType::Identity)
+                     .filterByType(ItemType::Identity)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -537,7 +539,7 @@
 + (void)cb_Note {
     NavigationPanel.instance.cb_note = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -556,13 +558,13 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(clientwarden::ItemType::Note)
+                     .filterByType(ItemType::Note)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -590,7 +592,7 @@
 + (void)cb_SSHKey {
     NavigationPanel.instance.cb_SSHKey = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -609,13 +611,13 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(clientwarden::ItemType::SSHKey)
+                     .filterByType(ItemType::SSHKey)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -643,7 +645,7 @@
 + (void)cb_BankAccount {
     NavigationPanel.instance.cb_BankAccount = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -662,13 +664,13 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(clientwarden::ItemType::BankAccount)
+                     .filterByType(ItemType::BankAccount)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -696,7 +698,7 @@
 + (void)cb_DriversLicense {
     NavigationPanel.instance.cb_DriversLicense = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -715,13 +717,13 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(clientwarden::ItemType::DriversLicense)
+                     .filterByType(ItemType::DriversLicense)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -749,7 +751,7 @@
 + (void)cb_Passport {
     NavigationPanel.instance.cb_Passport = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -768,13 +770,13 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = main_vault.value()
                     ->getQuery()
                     ->filterByUnbinned()
                      .filterByUnarchived()
-                     .filterByType(clientwarden::ItemType::Passport)
+                     .filterByType(ItemType::Passport)
                      .getItems();
                 
                 if (!ciphers.has_value()) {
@@ -802,7 +804,7 @@
 + (void)cb_Folder {
     NavigationPanel.instance.cb_folder = ^NSArray* _Nonnull(NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -821,7 +823,7 @@
                 std::string c_name = name.UTF8String;
 
                 std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                    ItemId>>, QueryError> ciphers;
 
                 std::string c_uuid = uuid.UUIDString.UTF8String;
                 std::transform(c_uuid.begin(), c_uuid.end(), c_uuid.begin(), ::tolower);
@@ -868,7 +870,7 @@
 + (void)getFolders {
     NavigationPanel.instance.cb_getFolders = ^NSArray* _Nonnull {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -942,7 +944,7 @@
 + (void)cb_CreateFolder {
     NavigationPanel.instance.cb_createFolder = ^NSUUID* _Nullable(NSString* name) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -958,7 +960,7 @@
 
                 std::expected<ItemId, FolderError> folder_res = main_vault.value()
                     ->createFolder()
-                    ->setName(clientwarden::utils::getSecureVector(name.UTF8String))
+                    ->setName(utils::getSecureVector(name.UTF8String))
                      .commitItem();
                 
                 if (!folder_res.has_value()) {
@@ -990,7 +992,7 @@
 + (void)cb_DeleteFolder {
     NavigationPanel.instance.cb_deleteFolder = ^BOOL(NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -1040,7 +1042,7 @@
 + (void)cb_RenameFolder {
     NavigationPanel.instance.cb_renameFolder = ^BOOL(NSUUID* uuid, NSString* name) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -1058,7 +1060,7 @@
                 std::transform(c_uuid.begin(), c_uuid.end(), c_uuid.begin(), ::tolower);
 
                 Botan::secure_vector<uint8_t> b_name = 
-                    clientwarden::utils::getSecureVector(name.UTF8String);
+                    utils::getSecureVector(name.UTF8String);
 
                 std::expected<void, FolderError> folder_res = main_vault.value()
                     ->getFolder(c_uuid)

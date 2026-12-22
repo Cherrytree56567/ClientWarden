@@ -5,10 +5,12 @@
 #include <boost/url.hpp>
 #include <vector>
 #include <string>
-#include "vault/vault.h"
+#include "vault_manager/vault_manager.h"
 #include "vendor/bitwarden/bitwarden_items/bitwarden_login_item/bitwarden_login_item.h"
 
 @implementation SDKHandlerBridge
+
+using namespace clientwarden;
 
 /**
  * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
@@ -77,7 +79,7 @@ bool compareURLs(std::string url1, std::string url2) {
 + (void)cb_getLogins {
     SDKHandler.instance.cb_getLogins = ^NSString* (NSString* website) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -116,12 +118,12 @@ bool compareURLs(std::string url1, std::string url2) {
                     std::vector<Botan::secure_vector<uint8_t>> websites;
 
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(cipher)
+                        ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(cipher)
                         ->getWebsites(websites);
                     
                     bool web_matched = false;
                     for (const Botan::secure_vector<uint8_t>& b_website : websites) {
-                        if (compareURLs(b_website, c_website)) {
+                        if (compareURLs(clientwarden::utils::getString(b_website), c_website)) {
                             web_matched = true;
                             break;
                         }
@@ -154,7 +156,7 @@ bool compareURLs(std::string url1, std::string url2) {
 + (void)cb_getTitle {
     SDKHandler.instance.cb_getTitle = ^NSString* (NSString* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -175,7 +177,7 @@ bool compareURLs(std::string url1, std::string url2) {
                     return @"";
                 }
                 
-                Botan::secure_vector<uint8_t> b_name = "";
+                Botan::secure_vector<uint8_t> b_name;
 
                 main_vault.value()
                     ->getItem(c_uuid)
@@ -206,7 +208,7 @@ bool compareURLs(std::string url1, std::string url2) {
 + (void)cb_getUsername {
     SDKHandler.instance.cb_getUsername = ^NSString* (NSString* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -243,7 +245,7 @@ bool compareURLs(std::string url1, std::string url2) {
                 Botan::secure_vector<uint8_t> b_username = "";
 
                 main_vault.value()
-                    ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(c_uuid)
+                    ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(c_uuid)
                     ->getUsername(b_username);
                 
                 NSString* username = [[NSString alloc]
@@ -271,7 +273,7 @@ bool compareURLs(std::string url1, std::string url2) {
 + (void)cb_getPassword {
     SDKHandler.instance.cb_getPassword = ^NSString* (NSString* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -308,7 +310,7 @@ bool compareURLs(std::string url1, std::string url2) {
                 Botan::secure_vector<uint8_t> b_password = "";
 
                 main_vault.value()
-                    ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(c_uuid)
+                    ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(c_uuid)
                     ->getPassword(b_password);
                 
                 NSString* password = [[NSString alloc]

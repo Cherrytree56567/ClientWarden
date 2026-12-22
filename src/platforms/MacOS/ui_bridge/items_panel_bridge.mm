@@ -6,9 +6,11 @@
 #include "vendor/bitwarden/bitwarden_items/bitwarden_identity_item/bitwarden_identity_item.h"
 #include "vendor/bitwarden/bitwarden_items/bitwarden_note_item/bitwarden_note_item.h"
 #include "vendor/bitwarden/bitwarden_items/bitwarden_ssh_key_item/bitwarden_ssh_key_item.h"
-#include "vault/vault.h"
+#include "vault_manager/vault_manager.h"
 
 @implementation ItemsPanelBridge
+
+using namespace clientwarden;
 
 /**
  * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
@@ -23,9 +25,9 @@
  * @brief getItems turns a list of items into UI ItemElement's.
  */
 + (NSArray<ItemElement*>*)getItems:(
-    std::vector<std::pair<clientwarden::ItemType, clientwarden::ItemId>>)ciphers {
+    std::vector<std::pair<ItemType, ItemId>>)ciphers {
     try {
-        clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+        VaultManager& v_inst = VaultManager::instance();
 
         size_t vault_count = v_inst.getVaultCount();
 
@@ -55,10 +57,10 @@
 
                 ClientwardenImage* img = nil;
 
-                if (cipher.first == clientwarden::ItemType::Login) {
+                if (cipher.first == ItemType::Login) {
                     std::vector<Botan::secure_vector<uint8_t>> login_uri;
 
-                    main_vault.getItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(cipher.second)
+                    main_vault.getItem<vendor::bitwarden::BitwardenLoginItem>(cipher.second)
                         ->getWebsites(login_uri);
 
                     if (login_uri.size() > 0) {
@@ -78,19 +80,19 @@
                     for (Botan::secure_vector<uint8_t>& uri : login_uri) {
                         Botan::secure_scrub_memory(uri.data(), uri.size());
                     }
-                } else if (cipher.first == clientwarden::ItemType::Card) {
+                } else if (cipher.first == ItemType::Card) {
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"creditcard"];
-                } else if (cipher.first == clientwarden::ItemType::Identity) {
+                } else if (cipher.first == ItemType::Identity) {
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"person.text.rectangle"];
-                } else if (cipher.first == clientwarden::ItemType::Note) {
+                } else if (cipher.first == ItemType::Note) {
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"pad.header"];
-                } else if (cipher.first == clientwarden::ItemType::SSHKey) {
+                } else if (cipher.first == ItemType::SSHKey) {
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"key.viewfinder"];
-                } else if (cipher.first == clientwarden::ItemType::BankAccount) {
+                } else if (cipher.first == ItemType::BankAccount) {
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"dollarsign.circle"];
-                } else if (cipher.first == clientwarden::ItemType::DriversLicense) {
+                } else if (cipher.first == ItemType::DriversLicense) {
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"licenseplate"];
-                } else if (cipher.first == clientwarden::ItemType::Passport) {
+                } else if (cipher.first == ItemType::Passport) {
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"list.bullet.rectangle.portrait"];
                 } else {
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"questionmark.app.dashed"];
@@ -98,28 +100,28 @@
 
                 ItemType i_type;
                 switch (cipher.first) {
-                    case clientwarden::ItemType::Login:
+                    case ItemType::Login:
                         i_type = ItemTypeLogin;
                         break;
-                    case clientwarden::ItemType::Card:
+                    case ItemType::Card:
                         i_type = ItemTypeCard;
                         break;
-                    case clientwarden::ItemType::Identity:
+                    case ItemType::Identity:
                         i_type = ItemTypeIdentity;
                         break;
-                    case clientwarden::ItemType::Note:
+                    case ItemType::Note:
                         i_type = ItemTypeNote;
                         break;
-                    case clientwarden::ItemType::SSHKey:
+                    case ItemType::SSHKey:
                         i_type = ItemTypeSSHKey;
                         break;
-                    case clientwarden::ItemType::BankAccount:
+                    case ItemType::BankAccount:
                         i_type = ItemTypeBankAccount;
                         break;
-                    case clientwarden::ItemType::DriversLicense:
+                    case ItemType::DriversLicense:
                         i_type = ItemTypeDriversLicense;
                         break;
-                    case clientwarden::ItemType::Passport:
+                    case ItemType::Passport:
                         i_type = ItemTypePassport;
                         break;
                     default:
@@ -154,7 +156,7 @@
 + (void)cb_query {
     ItemsPanel.instance.cb_query = ^NSArray* _Nonnull(NSString* name) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -172,8 +174,8 @@
 
                 std::string c_name = name.UTF8String;
 
-                std::expected<std::vector<std::pair<clientwarden::ItemType, 
-                    clientwarden::ItemId>>, QueryError> ciphers;
+                std::expected<std::vector<std::pair<ItemType, 
+                    ItemId>>, QueryError> ciphers;
 
                 ciphers = v_inst.getQuery()
                                ->filterByUnbinned()
@@ -209,7 +211,7 @@
 + (void)cb_new {
     ItemsPanel.instance.cb_new = ^ItemElement* _Nullable(ItemType i_type) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -223,34 +225,34 @@
                     return nil;
                 }
 
-                std::shared_ptr<clientwarden::GenericItem> item;
+                std::shared_ptr<GenericItem> item;
 
                 ClientwardenImage* img = nil;
                 NSString* name = @"New Item";
                 
                 if (i_type == ItemTypeLogin) {
-                    item = v_inst.createItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>();
+                    item = v_inst.createItem<vendor::bitwarden::BitwardenLoginItem>();
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"globe"];
                 } else if (i_type == ItemTypeCard) {
-                    item = v_inst.createItem<clientwarden::vendor::bitwarden::BitwardenCardItem>();
+                    item = v_inst.createItem<vendor::bitwarden::BitwardenCardItem>();
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"creditcard"];
                 } else if (i_type == ItemTypeIdentity) {
-                    item = v_inst.createItem<clientwarden::vendor::bitwarden::BitwardenIdentityItem>();
+                    item = v_inst.createItem<vendor::bitwarden::BitwardenIdentityItem>();
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"person.text.rectangle"];
                 } else if (i_type == ItemTypeNote) {
-                    item = v_inst.createItem<clientwarden::vendor::bitwarden::BitwardenNoteItem>();
+                    item = v_inst.createItem<vendor::bitwarden::BitwardenNoteItem>();
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"pad.header"];
                 } else if (i_type == ItemTypeSSHKey) {
-                    item = v_inst.createItem<clientwarden::vendor::bitwarden::BitwardenSSHKeyItem>();
+                    item = v_inst.createItem<vendor::bitwarden::BitwardenSSHKeyItem>();
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"key.viewfinder"];
                 } else if (i_type == ItemTypeBankAccount) {
-                    item = v_inst.createItem<clientwarden::vendor::bitwarden::BitwardenBankAccountItem>();
+                    item = v_inst.createItem<vendor::bitwarden::BitwardenBankAccountItem>();
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"dollarsign.circle"];
                 } else if (i_type == ItemTypeDriversLicense) {
-                    item = v_inst.createItem<clientwarden::vendor::bitwarden::BitwardenDriversLicenseItem>();
+                    item = v_inst.createItem<vendor::bitwarden::BitwardenDriversLicenseItem>();
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"licenseplate"];
                 } else if (i_type == ItemTypePassport) {
-                    item = v_inst.createItem<clientwarden::vendor::bitwarden::BitwardenPassportItem>();
+                    item = v_inst.createItem<vendor::bitwarden::BitwardenPassportItem>();
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"list.bullet.rectangle.portrait"];
                 } else {
                     dispatch_async(dispatch_get_main_queue(), ^{
@@ -261,7 +263,7 @@
                     return nil;
                 }
 
-                Botan::secure_vector<uint8_t> b_name = clientwarden::utils::getSecureVector("New Item");
+                Botan::secure_vector<uint8_t> b_name = utils::getSecureVector("New Item");
 
                 std::expected<ItemId, ItemError> res_id = item->setName(b_name)
                     ->commitItem();

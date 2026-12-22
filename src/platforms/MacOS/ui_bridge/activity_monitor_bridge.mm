@@ -2,10 +2,12 @@
 #import <Cocoa/Cocoa.h>
 #include <thread>
 #import "clientwarden-Swift.h"
-#include "vault/vault.h"
-#include "CBridge.h"
+#include "vault_manager/vault_manager.h"
+#include "c_bridge.h"
 
 @implementation ActivityMonitorBridge
+
+using namespace clientwarden;
 
 + (void)setupCallbacks {
     [self cb_getAutoLockDelay];
@@ -16,7 +18,7 @@
 + (void)cb_getAutoLockDelay {
     ActivityMonitor.instance.cb_getAutoLockDelay = ^NSInteger() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -43,7 +45,7 @@
 + (void)cb_getAutoLockType {
     ActivityMonitor.instance.cb_getAutoLockType = ^ActivityMonitorType() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -71,7 +73,7 @@
 + (void)cb_setAutoLock {
     ActivityMonitor.instance.cb_setAutoLock = ^BOOL(NSInteger delay, ActivityMonitorType type) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -86,7 +88,7 @@
                 }
                 
                 main_vault.value()->getSettings().setAutoLock(
-                    static_cast<clientwarden::vault::AutoLockType>(static_cast<int>(type)), 
+                    static_cast<vault::AutoLockType>(static_cast<int>(type)), 
                     static_cast<int>(delay));
                 
                 return YES;

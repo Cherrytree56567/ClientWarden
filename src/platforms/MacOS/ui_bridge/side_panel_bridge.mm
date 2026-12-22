@@ -1,22 +1,18 @@
-#import "SidePanelBridge.h"
+#import "side_panel_bridge.h"
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
 #include <boost/algorithm/string.hpp>
-#include "CipherQuery/CipherQuery.h"
-#include "GenericItem/GenericItem.h"
-#include "LoginItem/LoginItem.h"
-#include "CardItem/CardItem.h"
-#include "IdentityItem/IdentityItem.h"
-#include "NoteItem/NoteItem.h"
-#include "SSHKeyItem/SSHKeyItem.h"
-#include "BankAccountItem/BankAccountItem.h"
-#include "DriversLicenseItem/DriversLicenseItem.h"
-#include "PassportItem/PassportItem.h"
-#include "Folder/Folder.h"
-#include "PasswordGenerator/PasswordGenerator.h"
-#include "Vault.h"
+#include "vendor/bitwarden/bitwarden_items/bitwarden_login_item/bitwarden_login_item.h"
+#include "vendor/bitwarden/bitwarden_items/bitwarden_card_item/bitwarden_card_item.h"
+#include "vendor/bitwarden/bitwarden_items/bitwarden_identity_item/bitwarden_identity_item.h"
+#include "vendor/bitwarden/bitwarden_items/bitwarden_ssh_key_item/bitwarden_ssh_key_item.h"
+#include "vendor/bitwarden/bitwarden_items/bitwarden_note_item/bitwarden_note_item.h"
+#include "password_generator/password_generator.h"
+#include "vault_manager/vault_manager.h"
 
 @implementation SidePanelBridge
+
+using namespace clientwarden;
 
 /**
  * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
@@ -52,7 +48,7 @@
 + (void)cb_favorite {
     SidePanel.instance.cb_favorite = ^BOOL(BOOL fav, NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -104,7 +100,7 @@
 + (void)cb_duplicate {
     SidePanel.instance.cb_duplicate = ^ItemElement* _Nonnull(NSUUID* uuid, ItemType i_type) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -129,7 +125,7 @@
                     std::vector<std::string> login_uris;
 
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(
+                        ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(
                             c_uuid)
                         ->getWebsites(login_uris)
                         ->getName(b_name)
@@ -156,7 +152,7 @@
                     }
                 } else if (i_type == ItemTypeCard) {
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenCardItem>(
+                        ->getDerivedItem<vendor::bitwarden::BitwardenCardItem>(
                             c_uuid)
                         ->getName(b_name)
                         ->duplicate(c_duplicated_id);
@@ -164,7 +160,7 @@
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"creditcard"];
                 } else if (i_type == ItemTypeIdentity) {
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenIdentityItem>(
+                        ->getDerivedItem<vendor::bitwarden::BitwardenIdentityItem>(
                             c_uuid)
                         ->getName(b_name)
                         ->duplicate(c_duplicated_id);
@@ -172,7 +168,7 @@
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"person.text.rectangle"];
                 } else if (i_type == ItemTypeNote) {
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenNoteItem>(
+                        ->getDerivedItem<vendor::bitwarden::BitwardenNoteItem>(
                             c_uuid)
                         ->getName(b_name)
                         ->duplicate(c_duplicated_id);
@@ -180,7 +176,7 @@
                     img = [[ClientwardenImage alloc] initWithType:ImageTypeSystemImage path:@"pad.header"];
                 } else if (i_type == ItemTypeSSHKey) {
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenSSHKeyItem>(
+                        ->getDerivedItem<vendor::bitwarden::BitwardenSSHKeyItem>(
                             c_uuid)
                         ->getName(b_name)
                         ->duplicate(c_duplicated_id);
@@ -243,7 +239,7 @@
 + (void)cb_delete {
     SidePanel.instance.cb_delete = ^BOOL(NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -294,7 +290,7 @@
 + (void)cb_restore {
     SidePanel.instance.cb_restore = ^BOOL(NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -345,7 +341,7 @@
 + (void)cb_archive {
     SidePanel.instance.cb_archive = ^BOOL(NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -396,7 +392,7 @@
 + (void)cb_unarchive {
     SidePanel.instance.cb_unarchive = ^BOOL(NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -447,7 +443,7 @@
 + (void)cb_permDel {
     SidePanel.instance.cb_permDel = ^BOOL(NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -498,7 +494,7 @@
 + (void)cb_moveToFolder {
     SidePanel.instance.cb_moveToFolder = ^BOOL(NSUUID* folderUUID, NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -519,7 +515,7 @@
                 std::transform(c_folder_uuid.begin(), c_folder_uuid.end(), c_folder_uuid.begin(), 
                     ::tolower);
 
-                std::shared_ptr<clientwarden::GenericItem> g_item = main_vault.value()
+                std::shared_ptr<GenericItem> g_item = main_vault.value()
                     ->getItem(c_uuid);
                 
                 std::vector<ItemId> group_ids;
@@ -554,7 +550,7 @@
 + (void)cb_deleteMultiple {
     SidePanel.instance.cb_deleteMultiple = ^BOOL(NSArray<NSUUID*>* _Nonnull uuids) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -609,7 +605,7 @@
 + (void)cb_restoreMultiple {
     SidePanel.instance.cb_restoreMultiple = ^BOOL(NSArray<NSUUID*>* _Nonnull uuids) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -664,7 +660,7 @@
 + (void)cb_permDelMultiple {
     SidePanel.instance.cb_permDelMultiple = ^BOOL(NSArray<NSUUID*>* _Nonnull uuids) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -719,7 +715,7 @@
 + (void)cb_archiveMultiple {
     SidePanel.instance.cb_archiveMultiple = ^BOOL(NSArray<NSUUID*>* _Nonnull uuids) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -774,7 +770,7 @@
 + (void)cb_unarchiveMultiple {
     SidePanel.instance.cb_unarchiveMultiple = ^BOOL(NSArray<NSUUID*>* _Nonnull uuids) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -827,7 +823,7 @@
  */
 static bool sidebar(NSUUID* uuid) {
     try {
-        clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+        VaultManager& v_inst = VaultManager::instance();
 
         size_t vault_count = v_inst.getVaultCount();
 
@@ -857,17 +853,17 @@ static bool sidebar(NSUUID* uuid) {
             std::string c_uuid = uuid.UUIDString.UTF8String;
             std::transform(c_uuid.begin(), c_uuid.end(), c_uuid.begin(), ::tolower);
 
-            std::shared_ptr<clientwarden::GenericItem> g_item = main_vault.value()
+            std::shared_ptr<GenericItem> g_item = main_vault.value()
                 ->getItem(c_uuid);
 
             Botan::secure_vector<uint8_t> b_name;
-            std::vector<clientwarden::ItemId> c_groups;
-            clientwarden::ItemType c_type;
-            std::vector<clientwarden::CustomField> c_custom_fields;
+            std::vector<ItemId> c_groups;
+            ItemType c_type;
+            std::vector<CustomField> c_custom_fields;
             std::string c_creation = "";
             std::string c_modification = "";
             std::string c_deletion = "none";
-            std::vector<clientwarden::ItemId> c_attach_ids;
+            std::vector<ItemId> c_attach_ids;
             Botan::secure_vector<uint8_t> b_notes;
 
             g_item->getName(b_name)
@@ -885,7 +881,7 @@ static bool sidebar(NSUUID* uuid) {
             NSString* s_folder_uuid = [NSString stringWithUTF8String: c_folderID.c_str()];
             folder_uuid = [[NSUUID alloc] initWithUUIDString: s_folder_uuid];
                 
-            for (const clientwarden::ItemId& c_id : c_attach_ids) {
+            for (const ItemId& c_id : c_attach_ids) {
                 NSString* uuid = [NSString stringWithUTF8String: c_id.c_str()];
 
                 Botan::secure_vector<uint8_t> b_attach_name;
@@ -916,28 +912,28 @@ static bool sidebar(NSUUID* uuid) {
             Botan::secure_scrub_memory(b_notes.data(), b_notes.size());
 
             switch (c_type) {
-                case clientwarden::ItemType::Login:
+                case ItemType::Login:
                     type = ItemTypeLogin;
                     break;
-                case clientwarden::ItemType::Card:
+                case ItemType::Card:
                     type = ItemTypeCard;
                     break;
-                case clientwarden::ItemType::Identity:
+                case ItemType::Identity:
                     type = ItemTypeIdentity;
                     break;
-                case clientwarden::ItemType::Note:
+                case ItemType::Note:
                     type = ItemTypeNote;
                     break;
-                case clientwarden::ItemType::SSHKey:
+                case ItemType::SSHKey:
                     type = ItemTypeSSHKey;
                     break;
-                case clientwarden::ItemType::BankAccount:
+                case ItemType::BankAccount:
                     type = ItemTypeBankAccount;
                     break;
-                case clientwarden::ItemType::DriversLicense:
+                case ItemType::DriversLicense:
                     type = ItemTypeDriversLicense;
                     break;
-                case clientwarden::ItemType::Passport:
+                case ItemType::Passport:
                     type = ItemTypePassport;
                     break;
                 default:
@@ -945,7 +941,7 @@ static bool sidebar(NSUUID* uuid) {
                     break;
             }
 
-            for (clientwarden::CustomField& field : c_custom_fields) {
+            for (CustomField& field : c_custom_fields) {
                 NSString* title = [[NSString alloc] initWithBytes:field.name.data()
                     length:field.name.size()
                     encoding:NSUTF8StringEncoding];
@@ -974,15 +970,15 @@ static bool sidebar(NSUUID* uuid) {
                 [itemHistory addObject: deletion];
             }
 
-            if (c_type == clientwarden::ItemType::Login) {
+            if (c_type == ItemType::Login) {
                 Botan::secure_vector<uint8_t> b_username;
                 Botan::secure_vector<uint8_t> b_password;
                 Botan::secure_vector<uint8_t> b_totp;
                 std::vector<Botan::secure_vector<uint8_t>> b_websites;
-                std::vector<clientwarden::PasswordHistory> c_password_history;
+                std::vector<PasswordHistory> c_password_history;
 
                 main_vault.value()
-                    ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(c_uuid)
+                    ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(c_uuid)
                     ->getUsername(b_username)
                     ->getPassword(b_password)
                     ->getTotpSecret(b_totp)
@@ -1011,10 +1007,10 @@ static bool sidebar(NSUUID* uuid) {
                                                                     value: totp
                                                                     type:GenericItemTypeTotp
                 cb_getTOTP:^TOTPResult * _Nonnull {
-                    clientwarden::vendor::bitwarden::TOTPCode code;
+                    vendor::bitwarden::TOTPCode code;
 
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(c_uuid)
+                        ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(c_uuid)
                         ->getTotp(code);
                         
                     int64_t refresh_date = static_cast<int64_t>(
@@ -1065,7 +1061,7 @@ static bool sidebar(NSUUID* uuid) {
 
                 password_history = [NSMutableArray arrayWithCapacity: c_password_history.size()];
 
-                for (clientwarden::PasswordHistory& c_password : c_password_history) {
+                for (PasswordHistory& c_password : c_password_history) {
                     NSString* pass = [[NSString alloc] initWithBytes:c_password.password.data()
                         length:c_password.password.size()
                         encoding:NSUTF8StringEncoding];
@@ -1093,7 +1089,7 @@ static bool sidebar(NSUUID* uuid) {
                 Botan::secure_vector<uint8_t> b_number;
 
                 main_vault.value()
-                    ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenCardItem>(c_uuid)
+                    ->getDerivedItem<vendor::bitwarden::BitwardenCardItem>(c_uuid)
                     ->getBrand(b_brand)
                     ->getCardholderName(b_cardholder_name)
                     ->getCode(b_code)
@@ -1179,7 +1175,7 @@ static bool sidebar(NSUUID* uuid) {
                 Botan::secure_vector<uint8_t> b_username;
 
                 main_vault.value()
-                    ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenIdentityItem>(c_uuid)
+                    ->getDerivedItem<vendor::bitwarden::BitwardenIdentityItem>(c_uuid)
                     ->getAddress1(b_addr1)
                     ->getAddress2(b_addr2)
                     ->getAddress3(b_addr3)
@@ -1350,7 +1346,7 @@ static bool sidebar(NSUUID* uuid) {
                 Botan::secure_vector<uint8_t> b_pub_key;
 
                 main_vault.value()
-                    ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenSSHKeyItem>(c_uuid)
+                    ->getDerivedItem<vendor::bitwarden::BitwardenSSHKeyItem>(c_uuid)
                     ->getFingerprint(b_fingerprint)
                     ->getPrivateKey(b_priv_key)
                     ->getPublicKey(b_pub_key);
@@ -1764,7 +1760,7 @@ static bool sidebar(NSUUID* uuid) {
 
 + (void)cb_sidebar {
     SidePanel.instance.cb_sidebar = ^BOOL(NSUUID* uuid) {
-        clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+        VaultManager& v_inst = VaultManager::instance();
 
         size_t vault_count = v_inst.getVaultCount();
 
@@ -1803,7 +1799,7 @@ static bool sidebar(NSUUID* uuid) {
     };
 
     SidePanel.instance.cb_sidebarReprompt = ^BOOL(NSUUID* uuid, NSString* password) {
-        clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+        VaultManager& v_inst = VaultManager::instance();
 
         size_t vault_count = v_inst.getVaultCount();
 
@@ -1819,9 +1815,9 @@ static bool sidebar(NSUUID* uuid) {
 
             std::string c_password = password.UTF8String;
             Botan::secure_vector<uint8_t> b_password = 
-                clientwarden::utils::getSecureVector(c_password);
+                utils::getSecureVector(c_password);
             
-            std::expected<bool, clientwarden::AuthResult> checkReprompt = 
+            std::expected<bool, AuthResult> checkReprompt = 
                 main_vault.value()->checkReprompt(b_password);
         
             Botan::secure_scrub_memory(c_password.data(), c_password.size());
@@ -1829,7 +1825,7 @@ static bool sidebar(NSUUID* uuid) {
 
             if (!checkReprompt.has_value() || 
                 (checkReprompt.has_value() && checkReprompt.value() 
-                    != clientwarden::AuthResult::Success)) {
+                    != AuthResult::Success)) {
                 SidePanel.instance.isReprompt = false;
                 SidePanel.instance.repromptFailed = false;
 
@@ -1853,7 +1849,7 @@ static bool sidebar(NSUUID* uuid) {
 + (void)cb_downloadAttachment {
     SidePanel.instance.cb_downloadAttachment = ^BOOL(NSUUID* uuid, NSString* attachID) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -1932,7 +1928,7 @@ static bool sidebar(NSUUID* uuid) {
 + (void)cb_uploadAttachment {
     SidePanel.instance.cb_uploadAttachment = ^BOOL(NSUUID* uuid) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -2003,10 +1999,10 @@ static bool sidebar(NSUUID* uuid) {
                             }
 
                             Botan::secure_vector<uint8_t> b_content = 
-                                clientwarden::utils::getSecureVector(
+                                utils::getSecureVector(
                                     std::string((const char*)file_data.bytes, file_data.length));
                             Botan::secure_vector<uint8_t> b_file_name = 
-                                clientwarden::utils::getSecureVector(file_name.UTF8String);
+                                utils::getSecureVector(file_name.UTF8String);
 
                             std::string c_new_attach_id = "";
 
@@ -2064,7 +2060,7 @@ static bool sidebar(NSUUID* uuid) {
 + (void)cb_removeAttachment {
     SidePanel.instance.cb_removeAttachment = ^BOOL(NSUUID* uuid, NSString* attachID) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -2121,7 +2117,7 @@ static bool sidebar(NSUUID* uuid) {
     SidePanel.instance.cb_save = ^BOOL(NSUUID* uuid, NSString* name, ItemType type, BOOL reprompt, NSUUID* folderUUID, 
                                        NSArray<GenericItemData*>* itemFields, NSArray<FieldItemData*>* customFields, NSString* notes) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -2138,7 +2134,7 @@ static bool sidebar(NSUUID* uuid) {
                 std::string c_uuid = uuid.UUIDString.UTF8String;
                 std::transform(c_uuid.begin(), c_uuid.end(), c_uuid.begin(), ::tolower);
                 
-                std::shared_ptr<clientwarden::GenericItem> item = main_vault.value()
+                std::shared_ptr<GenericItem> item = main_vault.value()
                     ->getItem(c_uuid);
 
                 item->clearFields();
@@ -2146,9 +2142,9 @@ static bool sidebar(NSUUID* uuid) {
                 for (FieldItemData* field in customFields) {
                     CustomField c_field;
 
-                    c_field.name = clientwarden::utils::getSecureVector(field.title.UTF8String);
-                    c_field.value = clientwarden::utils::getSecureVector(field.value.UTF8String);
-                    c_field.type = (clientwarden::CustomFieldType)((int)field.type);
+                    c_field.name = utils::getSecureVector(field.title.UTF8String);
+                    c_field.value = utils::getSecureVector(field.value.UTF8String);
+                    c_field.type = (CustomFieldType)((int)field.type);
 
                     item->addField(c_field);
 
@@ -2157,14 +2153,14 @@ static bool sidebar(NSUUID* uuid) {
                 }
 
                 Botan::secure_vector<uint8_t> b_notes = 
-                    clientwarden::utils::getSecureVector(notes.UTF8String);
+                    utils::getSecureVector(notes.UTF8String);
                 Botan::secure_vector<uint8_t> b_name = 
-                    clientwarden::utils::getSecureVector(name.UTF8String);
+                    utils::getSecureVector(name.UTF8String);
 
                 std::string c_folder_id = folderUUID.UUIDString.UTF8String;
                 std::transform(c_folder_id.begin(), c_folder_id.end(), c_folder_id.begin(), ::tolower);
 
-                std::vector<clientwarden::ItemId> groups;
+                std::vector<ItemId> groups;
 
                 if (c_folder_id != "00000000-0000-0000-0000-000000000000") {
                     groups.push_back(c_folder_id);
@@ -2185,9 +2181,9 @@ static bool sidebar(NSUUID* uuid) {
                 Botan::secure_scrub_memory(b_notes.data(), b_notes.size());
 
                 if (type == ItemTypeLogin) {
-                    std::shared_ptr<clientwarden::vendor::bitwarden::BitwardenLoginItem> login_item = 
+                    std::shared_ptr<vendor::bitwarden::BitwardenLoginItem> login_item = 
                         main_vault.value()
-                            ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenLoginItem>(c_uuid);
+                            ->getDerivedItem<vendor::bitwarden::BitwardenLoginItem>(c_uuid);
 
                     Botan::secure_vector<uint8_t> b_username;
                     Botan::secure_vector<uint8_t> b_password;
@@ -2196,17 +2192,17 @@ static bool sidebar(NSUUID* uuid) {
 
                     for (GenericItemData* item_field in itemFields) {
                         if (item_field.title == @"Username") {
-                            b_username = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_username = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Password") {
-                            b_password = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_password = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Two Factor Authentication") {
-                            b_totp = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_totp = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Websites") {
                             std::istringstream stream(item_field.value.UTF8String);
                             std::string line;
 
                             while (std::getline(stream, line)) {
-                                b_websites.push_back(clientwarden::utils::getSecureVector(line));
+                                b_websites.push_back(utils::getSecureVector(line));
 
                                 Botan::secure_scrub_memory(line.data(), line.size());
                             }
@@ -2248,20 +2244,20 @@ static bool sidebar(NSUUID* uuid) {
 
                     for (GenericItemData* item_field in itemFields) {
                         if (item_field.title == @"Brand") {
-                            b_brand = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_brand = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Cardholder Name") {
-                            b_cardholder_name = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_cardholder_name = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Number") {
-                            b_number = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_number = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Code") {
-                            b_code = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_code = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Expiration Date") {
                             std::string c_field = item_field.value.UTF8String;
 
                             size_t pos = c_field.find('/');
                             if (pos != std::string::npos) {
-                                b_exp_month = clientwarden::utils::getSecureVector(c_field.substr(0, pos));
-                                b_exp_year = clientwarden::utils::getSecureVector(c_field.substr(pos + 1));
+                                b_exp_month = utils::getSecureVector(c_field.substr(0, pos));
+                                b_exp_year = utils::getSecureVector(c_field.substr(pos + 1));
                             }
 
                             Botan::secure_scrub_memory(c_field.data(), c_field.value());
@@ -2269,7 +2265,7 @@ static bool sidebar(NSUUID* uuid) {
                     }
 
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenCardItem>(c_uuid)
+                        ->getDerivedItem<vendor::bitwarden::BitwardenCardItem>(c_uuid)
                         ->setBrand(b_brand)
                         ->setCardholderName(b_cardholder_name)
                         ->setCode(b_code)
@@ -2306,37 +2302,37 @@ static bool sidebar(NSUUID* uuid) {
 
                     for (GenericItemData* item_field in itemFields) {
                         if (item_field.title == @"Email") {
-                            b_email = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_email = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Name") {
-                            b_title = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
-                            b_first_name = clientwarden::utils::getSecureVector(item_field.value_1.UTF8String);
-                            b_middle_name = clientwarden::utils::getSecureVector(item_field.value_2.UTF8String);
-                            b_last_name = clientwarden::utils::getSecureVector(item_field.value_3.UTF8String);
+                            b_title = utils::getSecureVector(item_field.value.UTF8String);
+                            b_first_name = utils::getSecureVector(item_field.value_1.UTF8String);
+                            b_middle_name = utils::getSecureVector(item_field.value_2.UTF8String);
+                            b_last_name = utils::getSecureVector(item_field.value_3.UTF8String);
                         } else if (item_field.title == @"Username") {
-                            b_username = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_username = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Company") {
-                            b_company = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_company = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Phone") {
-                            b_phone = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_phone = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"SSN") {
-                            b_ssn = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_ssn = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Passport Number") {
-                            b_passport_num = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_passport_num = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Licence Number") {
-                            b_license_num = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_license_num = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Address 1") {
-                            b_addr1 = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_addr1 = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Address 2") {
-                            b_addr2 = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_addr2 = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Address 3") {
-                            b_addr3 = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_addr3 = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Locality") {
                             std::vector<std::string> parts;
                             boost::split(parts, item_field.value.UTF8String, boost::is_any_of(", "), boost::token_compress_on);
-                            b_postal_code = clientwarden::utils::getSecureVector((parts.size() > 0) ? parts[0] : "");
-                            b_city = clientwarden::utils::getSecureVector((parts.size() > 1) ? parts[1] : "");
-                            b_state = clientwarden::utils::getSecureVector((parts.size() > 2) ? parts[2] : "");
-                            b_country = clientwarden::utils::getSecureVector((parts.size() > 3) ? parts[3] : "");
+                            b_postal_code = utils::getSecureVector((parts.size() > 0) ? parts[0] : "");
+                            b_city = utils::getSecureVector((parts.size() > 1) ? parts[1] : "");
+                            b_state = utils::getSecureVector((parts.size() > 2) ? parts[2] : "");
+                            b_country = utils::getSecureVector((parts.size() > 3) ? parts[3] : "");
 
                             for (std::string& part : parts) {
                                 Botan::secure_scrub_memory(part.data(), part.size());
@@ -2345,7 +2341,7 @@ static bool sidebar(NSUUID* uuid) {
                     }
 
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenIdentityItem>(c_uuid)
+                        ->getDerivedItem<vendor::bitwarden::BitwardenIdentityItem>(c_uuid)
                         ->setAddress1(b_addr1)
                         ->setAddress2(b_addr2)
                         ->setAddress3(b_addr3)
@@ -2391,16 +2387,16 @@ static bool sidebar(NSUUID* uuid) {
 
                     for (GenericItemData* item_field in itemFields) {
                         if (item_field.title == @"Fingerprint") {
-                            b_fingerprint = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_fingerprint = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Private Key") {
-                            b_priv_key = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_priv_key = utils::getSecureVector(item_field.value.UTF8String);
                         } else if (item_field.title == @"Public Key") {
-                            b_pub_key = clientwarden::utils::getSecureVector(item_field.value.UTF8String);
+                            b_pub_key = utils::getSecureVector(item_field.value.UTF8String);
                         }
                     }
 
                     main_vault.value()
-                        ->getDerivedItem<clientwarden::vendor::bitwarden::BitwardenSSHKeyItem>(c_uuid)
+                        ->getDerivedItem<vendor::bitwarden::BitwardenSSHKeyItem>(c_uuid)
                         ->setFingerprint(b_fingerprint)
                         ->setPrivateKey(b_priv_key)
                         ->setPublicKey(b_pub_key)
@@ -2666,7 +2662,7 @@ static bool sidebar(NSUUID* uuid) {
 + (void)cb_genRandPasswd {
     SidePanel.instance.cb_genRandPasswd = ^NSString* (BOOL numbers, BOOL symbols, BOOL caps, NSInteger size) {
         try {
-            clientwarden::PasswordGenerator password_gen;
+            PasswordGenerator password_gen;
 
             Botan::secure_vector<uint8_t> b_password;
             
@@ -2697,7 +2693,7 @@ static bool sidebar(NSUUID* uuid) {
 + (void)cb_genSimplPasswd {
     SidePanel.instance.cb_genSimplPasswd = ^NSString* (BOOL caps, NSInteger size) {
         try {
-            clientwarden::PasswordGenerator password_gen;
+            PasswordGenerator password_gen;
 
             Botan::secure_vector<uint8_t> b_password;
             
@@ -2721,7 +2717,7 @@ static bool sidebar(NSUUID* uuid) {
 + (void)cb_genPinPasswd {
     SidePanel.instance.cb_genPinPasswd = ^NSString* (NSInteger size) {
         try {
-            clientwarden::PasswordGenerator password_gen;
+            PasswordGenerator password_gen;
 
             Botan::secure_vector<uint8_t> b_password;
             

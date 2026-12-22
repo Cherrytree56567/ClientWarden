@@ -1,9 +1,11 @@
 #import "settings_bridge.h"
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
-#include "Vault.h"
+#include "vault_manager/vault_manager.h"
 
 @implementation SettingsBridge
+
+using namespace clientwarden;
 
 /**
  * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
@@ -32,7 +34,7 @@
 + (void)cb_logout {
     SettingsPanel.instance.cb_logout = ^BOOL() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
             
             return (BOOL)v_inst.logoutAll();
         } catch (...) {
@@ -49,7 +51,7 @@
 + (void)cb_getScrshot {
     SettingsPanel.instance.cb_getScrshot = ^BOOL() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -80,7 +82,7 @@
 + (void)cb_setScrshot {
     SettingsPanel.instance.cb_setScrshot = ^BOOL(BOOL value) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -111,81 +113,10 @@
     };
 }
 
-+ (void)cb_getBioUnlock {
-    SettingsPanel.instance.cb_getBioUnlock = ^BOOL() {
-        try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
-
-            size_t vault_count = v_inst.getVaultCount();
-
-            if (vault_count < 1) {
-                return NO;
-            } else {
-                std::expected<std::shared_ptr<Vault>, VaultManagerError> main_vault = 
-                    v_inst.getVault(v_inst.getMainVault());
-                    
-                if (!main_vault.has_value()) {
-                    return NO;
-                }
-
-                return (BOOL)(main_vault.value()->getSettings()->getUnlockType() 
-                    == clientwarden::vault::UnlockType::Biometric);
-            }
-            
-            return NO;
-        } catch (...) {
-            dispatch_async(dispatch_get_main_queue(), ^{
-                Toast* toast = [[Toast alloc] initWithMessage:@"Failed to get biometric unlock value"];
-                [[ToastStore instance] addToast:toast];
-            });
-            
-            return NO;
-        }
-    };
-}
-+ (void)cb_setBioUnlock {
-    SettingsPanel.instance.cb_setBioUnlock = ^BOOL(BOOL value) {
-        try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
-
-            size_t vault_count = v_inst.getVaultCount();
-
-            if (vault_count < 1) {
-                return NO;
-            } else {
-                std::expected<std::shared_ptr<Vault>, VaultManagerError> main_vault = 
-                    v_inst.getVault(v_inst.getMainVault());
-                    
-                if (!main_vault.has_value()) {
-                    return NO;
-                }
-
-                if (value) {
-                    return (BOOL)main_vault.value()->setupBiometricUnlock(clientwarden::vault::UnlockType::Biometric);
-                } else {
-                    std::expected<void, SettingsError> bio_res = 
-                        main_vault.value()->getSettings()->removeBiometricUnlock();
-                    
-                    return (BOOL)bio_res.has_value();
-                }
-            }
-            
-            return NO;
-        } catch (...) {
-            dispatch_async(dispatch_get_main_queue(), ^{
-                Toast* toast = [[Toast alloc] initWithMessage:@"Failed to set biometric unlock"];
-                [[ToastStore instance] addToast:toast];
-            });
-            
-            return NO;
-        }
-    };
-}
-
 + (void)cb_getLockDelay {
     SettingsPanel.instance.cb_getLockDelay = ^NSInteger() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -217,7 +148,7 @@
 + (void)cb_setLockDelay {
     SettingsPanel.instance.cb_setLockDelay = ^BOOL(NSInteger value) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -252,9 +183,9 @@
 }
 
 + (void)cb_getAutoLockType {
-    SettingsPanel.instance.cb_getAutoLockType = ^AutoLockType() {
+    SettingsPanel.instance.cb_getAutoLockType = ^::AutoLockType() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -272,7 +203,7 @@
                     main_vault.value()->getSettings()->getAutoLockType()
                 );
 
-                return (AutoLockType)type;
+                return (::AutoLockType)type;
             }
             
             return AutoLockTypeTimer;
@@ -288,9 +219,9 @@
 }
 
 + (void)cb_setAutoLockType {
-    SettingsPanel.instance.cb_setAutoLockType = ^BOOL(AutoLockType value) {
+    SettingsPanel.instance.cb_setAutoLockType = ^BOOL(::AutoLockType value) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -327,7 +258,7 @@
 + (void)cb_getBioUnlock {
     SettingsPanel.instance.cb_getBioUnlock = ^BOOL() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -360,7 +291,7 @@
 + (void)cb_setBioUnlock {
     SettingsPanel.instance.cb_setBioUnlock = ^BOOL(BOOL value) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -398,9 +329,9 @@
 }
 
 + (void)cb_getTheme {
-    SettingsPanel.instance.cb_getTheme = ^Theme() {
+    SettingsPanel.instance.cb_getTheme = ^::Theme() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -418,7 +349,7 @@
                     main_vault.value()->getSettings()->getTheme()
                 );
 
-                return (Theme)type;
+                return (::Theme)type;
             }
             
             return ThemeAuto;
@@ -434,9 +365,9 @@
 }
 
 + (void)cb_setTheme {
-    SettingsPanel.instance.cb_setTheme = ^BOOL(Theme value) {
+    SettingsPanel.instance.cb_setTheme = ^BOOL(::Theme value) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -471,7 +402,7 @@
 + (void)cb_getSyncMethod {
     SettingsPanel.instance.cb_getSyncMethod = ^SyncMethod() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -507,7 +438,7 @@
 + (void)cb_setSyncMethod {
     SettingsPanel.instance.cb_setSyncMethod = ^BOOL(SyncMethod value) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -522,7 +453,7 @@
                 }
 
                 main_vault.value()->getSettings()->setSyncMethod(
-                    static_cast<clientwarden::vault::SyncMethod>(value));
+                    static_cast<vault::SyncMethod>(value));
 
                 return YES;
             }

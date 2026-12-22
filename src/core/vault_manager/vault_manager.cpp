@@ -102,7 +102,7 @@ namespace clientwarden {
         return std::unexpected(VaultManagerError::Unknown);
     }
 
-    std::expected<LoginResult, VaultManagerError> VaultManager::continueLogin(Credential cred, ItemId id) {
+    std::expected<LoginResult, VaultManagerError> VaultManager::continueLogin(Credential cred, const ItemId& id) {
         if (!m_pending_vaults_.contains(id)) {
             return std::unexpected(VaultManagerError::NotFound);
         }
@@ -261,8 +261,9 @@ namespace clientwarden {
 
         m_data_["vaults"].push_back(vault_data);
 
-        if (m_main_vault_set_) {
-            m_data_["main_vault"]
+        if (!m_main_vault_set_) {
+            m_data_["main_vault"] = id;
+            m_main_vault_set_ = true;
         }
 
         m_storage_.write("clientwarden.json", m_data_.dump(4));

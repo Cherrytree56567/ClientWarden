@@ -3,7 +3,8 @@
 namespace clientwarden {
     Vault::Vault(ItemId uuid) : m_uuid_(uuid), 
         m_storage_(std::make_shared<Storage>(uuid)), 
-        m_settings(std::make_shared<Settings>(uuid)) {
+        m_settings(std::make_shared<Settings>(uuid)), 
+        m_clipboard(std::make_shared<Clipboard>(m_settings)) {
         
     }
 

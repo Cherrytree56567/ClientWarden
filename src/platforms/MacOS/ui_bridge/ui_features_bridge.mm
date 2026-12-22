@@ -1,9 +1,11 @@
 #import "ui_features_bridge.h"
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
-#include "Vault.h"
+#include "vault_manager/vault_manager.h"
 
 @implementation UIFeaturesBridge
+
+using namespace clientwarden;
 
 /**
  * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
@@ -21,7 +23,7 @@
 + (void)cb_checkBankAccount {
     UIFeatures.instance.cb_checkBankAccount = ^BOOL() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -37,7 +39,7 @@
 
                 std::expected<bool, VersioningError> versioning_err = 
                     main_vault.value()->getVersioning()->hasFeature(std::underlying(
-                        clientwarden::vendor::bitwarden::vault::::BitwardenFeature::BankAccount));
+                        vendor::bitwarden::vault::::BitwardenFeature::BankAccount));
                 
                 if (!versioning_err.has_value()) {
                     return NO;
@@ -64,7 +66,7 @@
 + (void)cb_checkPassport {
     UIFeatures.instance.cb_checkPassport = ^BOOL() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -80,7 +82,7 @@
 
                 std::expected<bool, VersioningError> versioning_err = 
                     main_vault.value()->getVersioning()->hasFeature(std::underlying(
-                        clientwarden::vendor::bitwarden::vault::::BitwardenFeature::Passport));
+                        vendor::bitwarden::vault::::BitwardenFeature::Passport));
                 
                 if (!versioning_err.has_value()) {
                     return NO;
@@ -107,7 +109,7 @@
 + (void)cb_checkDriversLicense {
     UIFeatures.instance.cb_checkDriversLicense = ^BOOL() {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -123,7 +125,7 @@
 
                 std::expected<bool, VersioningError> versioning_err = 
                     main_vault.value()->getVersioning()->hasFeature(std::underlying(
-                        clientwarden::vendor::bitwarden::vault::::BitwardenFeature::DriversLicense));
+                        vendor::bitwarden::vault::::BitwardenFeature::DriversLicense));
                 
                 if (!versioning_err.has_value()) {
                     return NO;

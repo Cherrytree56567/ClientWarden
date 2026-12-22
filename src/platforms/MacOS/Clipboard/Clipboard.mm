@@ -1,45 +1,46 @@
-#include "Clipboard.h"
-
+#include "vault/clipboard/clipboard.h"
 #import <Cocoa/Cocoa.h>
 
-namespace ClientWarden {
-    void Clipboard::Copy(std::string& str) {
+namespace clientwarden {
+    void Clipboard::copy(const Botan::secure_vector<uint8_t>& str) {
         NSPasteboard* pasteboard = [NSPasteboard generalPasteboard];
         [pasteboard clearContents];
  
-        NSString* nsStr = [NSString stringWithUTF8String:str.c_str()];
+        NSString* ns_str = [[NSString alloc]
+                                initWithBytes:str.data()
+                                length:str.size()
+                                encoding:NSUTF8StringEncoding];
 
         NSArray* types = @[NSPasteboardTypeString, @"org.nspasteboard.ConcealedType"];
         [pasteboard declareTypes:types owner:nil];
-        [pasteboard setString:nsStr forType:NSPasteboardTypeString];
+        [pasteboard setString:ns_str forType:NSPasteboardTypeString];
         [pasteboard setString:@"" forType:@"org.nspasteboard.ConcealedType"];
 
-        NSInteger targetedChangeCount = [pasteboard changeCount];
-        int delay = GetDelay();
+        NSInteger targeted_change_count = [pasteboard changeCount];
+        int delay = getDelay();
 
-        std::thread([delay, targetedChangeCount]() {
+        std::thread([delay, targeted_change_count]() {
             std::this_thread::sleep_for(std::chrono::seconds(delay));
 
             NSPasteboard* pb = [NSPasteboard generalPasteboard];
-            if ([pb changeCount] == targetedChangeCount) {
+            if ([pb changeCount] == targeted_change_count) {
                 [pb clearContents];
             }
         }).detach();
 
         if (!str.empty()) {
-            void* strPtr = const_cast<char*>(str.data());
-            OPENSSL_cleanse(strPtr, str.size());
+            Botan::secure_scrub_memory(str.data(), str.size());
         }
     }
 
-    void Clipboard::Paste(std::string& str) {
+    void Clipboard::paste(Botan::secure_vector<uint8_t>& str) {
         NSPasteboard* pasteboard = [NSPasteboard generalPasteboard];
-        NSString* nsStr = [pasteboard stringForType:NSPasteboardTypeString];
+        NSString* ns_str = [pasteboard stringForType:NSPasteboardTypeString];
     
-        if (nsStr != nil) {
-            str = std::string([nsStr UTF8String]);
+        if (ns_str != nil) {
+            str = clientwarden::utils::getSecureVector([ns_str UTF8String]);
         } else {
-            str = "";
+            str.clear();
         }
     }
 }

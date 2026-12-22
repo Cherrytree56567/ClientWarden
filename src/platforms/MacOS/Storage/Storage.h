@@ -4,6 +4,8 @@
 #include <string>
 #include <fstream>
 #include <filesystem>
+#include <expected>
+#include "clientwarden.h"
 
 namespace clientwarden::platforms {
     enum class StorageError {
@@ -15,7 +17,7 @@ namespace clientwarden::platforms {
     class Storage {
     public:
         Storage(); // App/Bundle Dir
-        Storage(ItemId id); // App Support Dir
+        Storage(clientwarden::ItemId id); // App Support Dir
         Storage(std::filesystem::path path); // Custom Path Dir
         
         std::expected<std::string, StorageError> read(std::filesystem::path file, 

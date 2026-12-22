@@ -1,9 +1,11 @@
 #import "login_bridge.h"
 #import <Cocoa/Cocoa.h>
 #import "clientwarden-Swift.h"
-#include "vault/vault.h"
+#include "vault_manager/vault_manager.h"
 
 @implementation LoginBridge
+
+using namespace clientwarden;
 
 /**
  * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
@@ -23,29 +25,29 @@
     Login.instance.cb_login = ^BOOL(NSString* email, NSString* password, NSString* vaultURL, NSString* mainURL, 
                                                 NSString* apiURL, NSString* wssURL, NSString* iconURL) {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             /**
              * @brief Get all the Urls
             */
             std::vector<Botan::secure_vector<uint8_t>> urls;
-            urls.push_back(clientwarden::utils::getSecureVector(vaultURL.UTF8String));
-            urls.push_back(clientwarden::utils::getSecureVector(mainURL.UTF8String));
-            urls.push_back(clientwarden::utils::getSecureVector(apiURL.UTF8String));
-            urls.push_back(clientwarden::utils::getSecureVector(iconURL.UTF8String));
-            urls.push_back(clientwarden::utils::getSecureVector(wssURL.UTF8String));
+            urls.push_back(utils::getSecureVector(vaultURL.UTF8String));
+            urls.push_back(utils::getSecureVector(mainURL.UTF8String));
+            urls.push_back(utils::getSecureVector(apiURL.UTF8String));
+            urls.push_back(utils::getSecureVector(iconURL.UTF8String));
+            urls.push_back(utils::getSecureVector(wssURL.UTF8String));
 
             /**
              * @brief Get the password cred, and erase it after login.
             */
-            clientwarden::PasswordCredential cred;
-            cred.m_email = clientwarden::utils::getSecureVector(email.UTF8String);
-            cred.m_password = clientwarden::utils::getSecureVector(password.UTF8String);
+            PasswordCredential cred;
+            cred.m_email = utils::getSecureVector(email.UTF8String);
+            cred.m_password = utils::getSecureVector(password.UTF8String);
 
             ItemId vault_id;
 
             std::expected<LoginResult, VaultManagerError> login_res = 
-                v_inst.login(cred, clientwarden::Vendor::BitWarden, vault_id, urls);
+                v_inst.login(cred, Vendor::BitWarden, vault_id, urls);
             
             cred.clear();
             
@@ -53,7 +55,7 @@
              * @brief If it fails, dispatch an invalid URL or invalid creds notif.
             */
             if (!login_res.has_value()) {
-                if (login_res.error() == clientwarden::VaultManagerError::InvalidURLs) {
+                if (login_res.error() == VaultManagerError::InvalidURLs) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Toast* toast = [[Toast alloc] initWithMessage:@"Invalid URLs"];
                         [[ToastStore instance] addToast:toast];
@@ -70,8 +72,8 @@
             /**
              * @brief If its a failed AuthResult, fail, otherwise, change the vault and succeed.
             */
-            if (std::holds_alternative<clientwarden::AuthResult>(login_res.value()) &&
-                std::get<clientwarden::AuthResult>(login_res.value()) != clientwarden::AuthResult::Success) {
+            if (std::holds_alternative<AuthResult>(login_res.value()) &&
+                std::get<AuthResult>(login_res.value()) != AuthResult::Success) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     Toast* toast = [[Toast alloc] initWithMessage:@"Wrong Email or Password"];
                     [[ToastStore instance] addToast:toast];
@@ -82,9 +84,9 @@
             /**
              * @brief Display the appropriate screen for the Multi Factor Challenge.
             */
-            if (std::holds_alternative<clientwarden::vault::MultiFactorChallenge>(login_res.value())) {
-                clientwarden::vault::MultiFactorChallenge mfc= 
-                    std::get<clientwarden::vault::MultiFactorChallenge>(login_res.value());
+            if (std::holds_alternative<vault::MultiFactorChallenge>(login_res.value())) {
+                vault::MultiFactorChallenge mfc= 
+                    std::get<vault::MultiFactorChallenge>(login_res.value());
                 
                 if (mfc.available_methods.size() < 1) {
                     dispatch_async(dispatch_get_main_queue(), ^{
@@ -94,19 +96,19 @@
                     return NO;
                 }
 
-                if (mfc.available_methods[0] == clientwarden::vault::MultiFactorChallenge::TOTP) {
+                if (mfc.available_methods[0] == vault::MultiFactorChallenge::TOTP) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypeTOTP;
                         ClientwardenWindow.instance.state = WindowStateLogin;
                     });
                     return YES;
-                } else if (mfc.available_methods[0] == clientwarden::vault::MultiFactorChallenge::Email) {
+                } else if (mfc.available_methods[0] == vault::MultiFactorChallenge::Email) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypeEmail;
                         ClientwardenWindow.instance.state = WindowStateLogin;
                     });
                     return YES;
-                } else if (mfc.available_methods[0] == clientwarden::vault::MultiFactorChallenge::Passkey) {
+                } else if (mfc.available_methods[0] == vault::MultiFactorChallenge::Passkey) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypePasskey;
                         ClientwardenWindow.instance.state = WindowStateLogin;
@@ -145,14 +147,14 @@
 + (void)cb_submitCode {
     Login.instance.cb_submitCode = ^BOOL(NSString* code, BOOL remember) {
         try {
-            ClientWarden::Vault& v_inst = ClientWarden::Vault::Instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             LoginViewType type = Login.instance.ViewType;
 
-            clientwarden::vault::MultiFactorProof proof;
-            proof = type == LoginViewTypeTOTP ? clientwarden::vault::MultiFactorAuth::TOTP :
-                clientwarden::vault::MultiFactorAuth::Email;
-            proof.code = clientwarden::utils::getSecureVector(code.UTF8String);
+            vault::MultiFactorProof proof;
+            proof.method = (type == LoginViewTypeTOTP ? vault::MultiFactorAuth::TOTP :
+                vault::MultiFactorAuth::Email);
+            proof.code = utils::getSecureVector(code.UTF8String);
             proof.remember = (bool)remember;
 
             std::expected<LoginResult, VaultManagerError> login_res = 
@@ -161,7 +163,7 @@
             Botan::secure_scrub_memory(proof.code.data(), proof.code.size());
             
             if (!login_res.has_value()) {
-                if (login_res.error() == clientwarden::VaultManagerError::InvalidURLs) {
+                if (login_res.error() == VaultManagerError::InvalidURLs) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Toast* toast = [[Toast alloc] initWithMessage:@"Invalid URLs"];
                         [[ToastStore instance] addToast:toast];
@@ -178,8 +180,8 @@
             /**
              * @brief If its a failed AuthResult, fail, otherwise, change the vault and succeed.
             */
-            if (std::holds_alternative<clientwarden::AuthResult>(login_res.value()) &&
-                std::get<clientwarden::AuthResult>(login_res.value()) != clientwarden::AuthResult::Success) {
+            if (std::holds_alternative<AuthResult>(login_res.value()) &&
+                std::get<AuthResult>(login_res.value()) != AuthResult::Success) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     Toast* toast = [[Toast alloc] initWithMessage:@"Wrong Email or Password"];
                     [[ToastStore instance] addToast:toast];
@@ -190,9 +192,9 @@
             /**
              * @brief Display the appropriate screen for the Multi Factor Challenge.
             */
-            if (std::holds_alternative<clientwarden::vault::MultiFactorChallenge>(login_res.value())) {
-                clientwarden::vault::MultiFactorChallenge mfc= 
-                    std::get<clientwarden::vault::MultiFactorChallenge>(login_res.value());
+            if (std::holds_alternative<vault::MultiFactorChallenge>(login_res.value())) {
+                vault::MultiFactorChallenge mfc= 
+                    std::get<vault::MultiFactorChallenge>(login_res.value());
                 
                 if (mfc.available_methods.size() < 1) {
                     dispatch_async(dispatch_get_main_queue(), ^{
@@ -202,19 +204,19 @@
                     return NO;
                 }
 
-                if (mfc.available_methods[0] == clientwarden::vault::MultiFactorChallenge::TOTP) {
+                if (mfc.available_methods[0] == vault::MultiFactorChallenge::TOTP) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypeTOTP;
                         ClientwardenWindow.instance.state = WindowStateLogin;
                     });
                     return YES;
-                } else if (mfc.available_methods[0] == clientwarden::vault::MultiFactorChallenge::Email) {
+                } else if (mfc.available_methods[0] == vault::MultiFactorChallenge::Email) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypeEmail;
                         ClientwardenWindow.instance.state = WindowStateLogin;
                     });
                     return YES;
-                } else if (mfc.available_methods[0] == clientwarden::vault::MultiFactorChallenge::Passkey) {
+                } else if (mfc.available_methods[0] == vault::MultiFactorChallenge::Passkey) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         Login.instance.ViewType = LoginViewTypePasskey;
                         ClientwardenWindow.instance.state = WindowStateLogin;
@@ -297,9 +299,9 @@ static LoginBridge* p_loginBridge = nil;
     didCompleteWithAuthorization:(ASAuthorization *)authorization {
     ClientWarden::Vault& v_inst = ClientWarden::Vault::Instance();
 
-    clientwarden::vault::MultiFactorProof proof;
-    proof = clientwarden::vault::MultiFactorAuth::Passkey;
-    proof.code = clientwarden::utils::getSecureVector(code.UTF8String);
+    vault::MultiFactorProof proof;
+    proof = vault::MultiFactorAuth::Passkey;
+    proof.code = utils::getSecureVector(code.UTF8String);
     proof.remember = (bool)remember;
 
     std::expected<LoginResult, VaultManagerError> login_res = 

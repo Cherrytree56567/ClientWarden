@@ -34,7 +34,7 @@ namespace clientwarden {
         /**
          * @brief Returns a static instance of the VaultManager
          */
-        VaultManager& instance();
+        static VaultManager& instance();
 
         /**
          * @brief Sets main Vault using the id provided.

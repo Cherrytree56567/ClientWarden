@@ -2,7 +2,7 @@
 #import <Cocoa/Cocoa.h>
 #include <thread>
 #import "clientwarden-Swift.h"
-#include "vault/vault.h"
+#include "vault_manager/vault_manager.h"
 #include "c_bridge.h"
 
 /**
@@ -17,6 +17,8 @@ extern "C" void setLockPage() {
 }
 
 @implementation CWAppBridge
+
+using namespace clientwarden;
 
 /**
  * @brief SetupCallbacks runs all the callback funcs which setup callbacks for an individual 
@@ -35,7 +37,7 @@ extern "C" void setLockPage() {
 + (void)cb_getState {
     ClientwardenWindow.instance.cb_getState = ^WindowState {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             size_t vault_count = v_inst.getVaultCount();
 
@@ -51,9 +53,9 @@ extern "C" void setLockPage() {
 
                 AuthState current_state = main_vault.value()->getState();
 
-                if (current_state == clientwarden::AuthState::Unlockable) {
+                if (current_state == AuthState::Unlockable) {
                     return WindowStateUnlock;
-                } else if (current_state == clientwarden::AuthState::Unlocked) {
+                } else if (current_state == AuthState::Unlocked) {
                     return WindowStateVault;
                 } else {
                     return WindowStateLogin;
@@ -75,7 +77,7 @@ extern "C" void setLockPage() {
 + (void)cb_lock {
     ClientwardenWindow.instance.cb_lock = ^BOOL {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             return (BOOL)v_inst.lockAll();
         } catch (...) {
@@ -91,7 +93,7 @@ extern "C" void setLockPage() {
 + (void)cb_shutdown {
     ClientwardenWindow.instance.cb_shutdown = ^BOOL {
         try {
-            clientwarden::VaultManager& v_inst = clientwarden::VaultManager::instance();
+            VaultManager& v_inst = VaultManager::instance();
 
             return (BOOL)v_inst.lockAll();
         } catch (...) {

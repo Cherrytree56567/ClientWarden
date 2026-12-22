@@ -14,6 +14,7 @@
 #include "autofill/autofill.h"
 #include "settings/settings.h"
 #include "items/generic_item.h"
+#include "clipboard/clipboard.h"
 #include "versioning/versioning.h"
 #include "orchestrator/orchestrator.h"
 
@@ -202,6 +203,10 @@ namespace clientwarden {
          * @brief Returns the Vault's AutoFill
          */
         std::shared_ptr<Network> getNetwork();
+        /**
+         * @brief Returns the Vault's Clipboard
+         */
+        std::shared_ptr<Clipboard> getClipboard();
 
         /**
          * @brief Returns the Vendor of the Vault
@@ -222,6 +227,7 @@ namespace clientwarden {
         std::shared_ptr<Orchestrator> m_orchestrator;
         std::shared_ptr<Sync> m_sync;
         std::shared_ptr<AutoFill> m_autofill;
+        std::shared_ptr<Clipboard> m_clipboard;
 
     private:
         /**
